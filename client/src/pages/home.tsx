@@ -32,14 +32,14 @@ export default function Home() {
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Mobile Header */}
         {isMobile && (
-          <header className="bg-card border-b border-border px-4 py-3 lg:hidden">
+          <header className="bg-card border-b border-border px-6 py-4 lg:hidden">
             <Button
               variant="ghost"
               size="icon"
-              className="neumorphic-button"
+              className="modern-button"
               onClick={() => setSidebarOpen(true)}
             >
-              <Menu size={20} />
+              <Menu size={22} />
             </Button>
           </header>
         )}
@@ -52,10 +52,10 @@ export default function Home() {
           />
         ) : (
           <div className="h-full flex items-center justify-center">
-            <div className="text-center p-8">
-              <div className="w-32 h-32 mx-auto mb-6 neumorphic-card rounded-full flex items-center justify-center">
+            <div className="text-center p-12">
+              <div className="w-40 h-40 mx-auto mb-8 modern-card rounded-full flex items-center justify-center">
                 <svg
-                  className="w-16 h-16 text-primary"
+                  className="w-20 h-20 text-primary"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -68,8 +68,8 @@ export default function Home() {
                   />
                 </svg>
               </div>
-              <h3 className="text-2xl font-semibold mb-4">나만의 메모정리 공간</h3>
-              <p className="text-muted-foreground max-w-md">
+              <h3 className="text-3xl font-bold mb-6 text-foreground">나만의 메모정리 공간</h3>
+              <p className="text-muted-foreground max-w-lg text-lg leading-relaxed">
                 왼쪽 사이드바에서 폴더를 만들고, 문서를 선택하여 메모를 작성해보세요.
               </p>
             </div>

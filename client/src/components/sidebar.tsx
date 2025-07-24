@@ -99,35 +99,35 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
 
       {/* Sidebar */}
       <motion.aside
-        className="sidebar-slide fixed lg:relative z-50 lg:z-auto w-80 h-full neumorphic-card border-r border-border"
+        className="sidebar-slide fixed lg:relative z-50 lg:z-auto w-80 h-full modern-card border-r border-border rounded-none lg:rounded-r-3xl"
         initial={{ x: -320 }}
         animate={{ x: isOpen ? 0 : -320 }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
       >
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-border">
-            <h1 className="text-xl font-semibold flex items-center">
-              <File className="mr-2 text-primary" size={20} />
+          <div className="flex items-center justify-between p-8 border-b border-border">
+            <h1 className="text-2xl font-bold flex items-center text-foreground">
+              <File className="mr-3 text-primary" size={24} />
               메모정리
             </h1>
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden neumorphic-button"
+              className="lg:hidden modern-button"
               onClick={onClose}
             >
-              <X size={16} />
+              <X size={18} />
             </Button>
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto p-6">
             {/* Create Folder Button */}
             <Dialog>
               <DialogTrigger asChild>
-                <Button className="w-full mb-4 neumorphic-button justify-center" variant="outline">
-                  <Plus size={16} className="mr-2" />
+                <Button className="w-full mb-6 modern-button justify-center text-base py-3" variant="outline">
+                  <Plus size={18} className="mr-3" />
                   새 폴더 만들기
                 </Button>
               </DialogTrigger>
@@ -153,27 +153,27 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
             </Dialog>
 
             {/* Folder Tree */}
-            <div className="space-y-2">
+            <div className="space-y-3">
               {folders.map((folder) => (
                 <div key={folder.id} className="folder-item">
                   <Button
                     variant="ghost"
-                    className="w-full justify-start p-3 h-auto"
+                    className="w-full justify-start p-4 h-auto text-base rounded-xl hover:bg-muted transition-all duration-200"
                     onClick={() => toggleFolder(folder.id)}
                   >
                     <ChevronRight
-                      size={16}
-                      className={`mr-2 transition-transform ${
+                      size={18}
+                      className={`mr-3 transition-transform duration-200 ${
                         expandedFolders.has(folder.id) ? "rotate-90" : ""
                       }`}
                     />
-                    <Folder size={16} className={`mr-2 ${getFolderColor(folder.color)}`} />
-                    <span>{folder.name}</span>
+                    <Folder size={18} className={`mr-3 ${getFolderColor(folder.color)}`} />
+                    <span className="font-medium">{folder.name}</span>
                   </Button>
 
                   {expandedFolders.has(folder.id) && (
                     <motion.div
-                      className="ml-6 mt-2 space-y-1"
+                      className="ml-8 mt-3 space-y-2"
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
@@ -184,10 +184,10 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="w-full justify-start text-xs text-muted-foreground hover:text-primary"
+                            className="w-full justify-start text-sm text-muted-foreground hover:text-primary py-2 px-3 rounded-lg"
                             onClick={() => setSelectedFolderId(folder.id)}
                           >
-                            <Plus size={12} className="mr-2" />
+                            <Plus size={14} className="mr-2" />
                             새 문서 추가
                           </Button>
                         </DialogTrigger>
@@ -224,14 +224,14 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
                           key={document.id}
                           variant="ghost"
                           size="sm"
-                          className={`w-full justify-start text-sm ${
+                          className={`w-full justify-start text-sm py-2.5 px-3 rounded-lg transition-all duration-200 ${
                             selectedDocument === document.id
-                              ? "bg-primary/10 text-primary"
-                              : "text-muted-foreground"
+                              ? "bg-primary/10 text-primary font-medium"
+                              : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                           }`}
                           onClick={() => onDocumentSelect(document.id, document.name)}
                         >
-                          <File size={12} className="mr-2" />
+                          <File size={14} className="mr-2" />
                           {document.name}
                         </Button>
                       ))}
@@ -243,20 +243,20 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
           </div>
 
           {/* Theme Toggle */}
-          <div className="p-4 border-t border-border">
+          <div className="p-6 border-t border-border">
             <Button
               variant="outline"
-              className="w-full neumorphic-button justify-center"
+              className="w-full modern-button justify-center text-base py-3"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             >
               {theme === "dark" ? (
                 <>
-                  <Sun size={16} className="mr-2" />
+                  <Sun size={18} className="mr-3" />
                   라이트 모드
                 </>
               ) : (
                 <>
-                  <Moon size={16} className="mr-2" />
+                  <Moon size={18} className="mr-3" />
                   다크 모드
                 </>
               )}

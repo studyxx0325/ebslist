@@ -91,21 +91,21 @@ export function MemoFeed({ documentId, documentName }: MemoFeedProps) {
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <header className="bg-card border-b border-border px-6 py-4">
+      <header className="bg-card border-b border-border px-8 py-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">{documentName}</h2>
+          <h2 className="text-3xl font-bold text-foreground">{documentName}</h2>
           <Button
             onClick={() => setShowNewMemoForm(true)}
-            className="bg-primary hover:bg-primary/90"
+            className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-base px-6 py-3 rounded-xl shadow-lg transition-all duration-200"
           >
-            <Plus size={16} className="mr-2" />
+            <Plus size={18} className="mr-3" />
             새 메모 작성
           </Button>
         </div>
       </header>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-8">
         {showNewMemoForm && (
           <MemoForm
             documentId={documentId}
@@ -114,21 +114,21 @@ export function MemoFeed({ documentId, documentName }: MemoFeedProps) {
         )}
 
         {/* Memo Cards */}
-        <div className="space-y-6">
+        <div className="space-y-8">
           {memos.length === 0 && !showNewMemoForm ? (
-            <div className="text-center py-12">
-              <div className="w-32 h-32 mx-auto mb-6 neumorphic-card rounded-full flex items-center justify-center">
-                <Plus className="text-4xl text-primary" size={48} />
+            <div className="text-center py-16">
+              <div className="w-40 h-40 mx-auto mb-8 modern-card rounded-full flex items-center justify-center">
+                <Plus className="text-primary" size={64} />
               </div>
-              <h3 className="text-xl font-semibold mb-4">첫 번째 메모를 작성해보세요!</h3>
-              <p className="text-muted-foreground mb-6">
+              <h3 className="text-2xl font-bold mb-6 text-foreground">첫 번째 메모를 작성해보세요!</h3>
+              <p className="text-muted-foreground mb-8 text-lg max-w-md mx-auto leading-relaxed">
                 이 문서에는 아직 메모가 없습니다. 새로운 메모를 작성하여 시작해보세요.
               </p>
               <Button
                 onClick={() => setShowNewMemoForm(true)}
-                className="bg-primary hover:bg-primary/90"
+                className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-base px-8 py-3 rounded-xl shadow-lg transition-all duration-200"
               >
-                <Plus size={16} className="mr-2" />
+                <Plus size={18} className="mr-3" />
                 새 메모 작성
               </Button>
             </div>
@@ -136,37 +136,37 @@ export function MemoFeed({ documentId, documentName }: MemoFeedProps) {
             memos.map((memo, index) => (
               <motion.div
                 key={memo.id}
-                className="memo-card neumorphic-card rounded-2xl p-6 transition-all duration-200"
+                className="memo-card"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <div className="flex items-start space-x-4">
-                  <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-semibold">
+                <div className="flex items-start space-x-6">
+                  <div className="w-12 h-12 bg-gradient-to-br from-primary to-primary/80 rounded-full flex items-center justify-center text-primary-foreground font-bold text-lg shadow-md">
                     나
                   </div>
                   
                   <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-3">
-                      <span className="font-semibold">나</span>
+                    <div className="flex items-center space-x-3 mb-4">
+                      <span className="font-bold text-lg">나</span>
                       <span className="text-sm text-muted-foreground">
                         {formatDate(memo.createdAt)}
                       </span>
                     </div>
                     
-                    <p className="mb-4 leading-relaxed whitespace-pre-wrap">
+                    <p className="mb-6 leading-relaxed whitespace-pre-wrap text-lg">
                       {memo.content}
                     </p>
 
                     {/* Images */}
                     {memo.imageUrls && memo.imageUrls.length > 0 && (
-                      <div className="mb-4 grid grid-cols-2 gap-2">
+                      <div className="mb-6 grid grid-cols-2 gap-3">
                         {memo.imageUrls.map((url, imgIndex) => (
                           <img
                             key={imgIndex}
                             src={url}
                             alt={`Memo image ${imgIndex + 1}`}
-                            className="rounded-xl w-full h-48 object-cover"
+                            className="rounded-2xl w-full h-52 object-cover shadow-sm hover:shadow-md transition-all duration-200"
                           />
                         ))}
                       </div>
@@ -174,11 +174,11 @@ export function MemoFeed({ documentId, documentName }: MemoFeedProps) {
 
                     {/* Tags */}
                     {memo.tags && memo.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mb-4">
+                      <div className="flex flex-wrap gap-3 mb-6">
                         {memo.tags.map((tag, tagIndex) => (
                           <span
                             key={tagIndex}
-                            className={`px-3 py-1 rounded-full text-sm font-medium ${getTagColor(tagIndex)}`}
+                            className={`px-4 py-2 rounded-full text-sm font-semibold ${getTagColor(tagIndex)}`}
                           >
                             #{tag}
                           </span>
@@ -187,11 +187,11 @@ export function MemoFeed({ documentId, documentName }: MemoFeedProps) {
                     )}
 
                     {/* Actions */}
-                    <div className="flex items-center space-x-6 text-muted-foreground">
+                    <div className="flex items-center space-x-8 text-muted-foreground pt-4 border-t border-border">
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="flex items-center space-x-2 hover:text-red-500 transition-colors"
+                        className="flex items-center space-x-3 hover:text-red-500 transition-all duration-200 rounded-xl p-3"
                         onClick={() =>
                           likeMemoMutation.mutate({
                             memoId: memo.id,
@@ -199,26 +199,26 @@ export function MemoFeed({ documentId, documentName }: MemoFeedProps) {
                           })
                         }
                       >
-                        <Heart size={16} />
-                        <span>{memo.likes || 0}</span>
+                        <Heart size={18} />
+                        <span className="font-medium">{memo.likes || 0}</span>
                       </Button>
                       
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="flex items-center space-x-2 hover:text-primary transition-colors"
+                        className="flex items-center space-x-3 hover:text-primary transition-all duration-200 rounded-xl p-3"
                       >
-                        <Bookmark size={16} />
+                        <Bookmark size={18} />
                       </Button>
                       
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="flex items-center space-x-2 hover:text-destructive transition-colors ml-auto"
+                        className="flex items-center space-x-3 hover:text-destructive transition-all duration-200 ml-auto rounded-xl p-3"
                         onClick={() => deleteMemoMutation.mutate(memo.id)}
                         disabled={deleteMemoMutation.isPending}
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={18} />
                       </Button>
                     </div>
                   </div>

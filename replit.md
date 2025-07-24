@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack web application for organizing and managing memos within folders and documents. The application features a hierarchical structure where users can create folders, add documents to those folders, and create rich memos with text content, tags, and images within each document. Built with modern React frontend and Express.js backend, it uses a PostgreSQL database for data persistence.
+This is a full-stack web application for organizing and managing memos within folders and documents. The application features a ChatGPT-style interface with a collapsible sidebar and Twitter-feed style memo layout. Users can create folders, add documents to those folders, and create rich memos with text content, tags, and images. The design emphasizes a modern, soft, and emotional aesthetic with deep navy dark mode colors, rounded corners, and spacious layouts. Built with modern React frontend and Express.js backend, it uses in-memory storage for development.
 
 ## User Preferences
 
