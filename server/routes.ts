@@ -1,0 +1,139 @@
+import type { Express } from "express";
+import express from "express";
+import { createServer, type Server } from "http";
+import multer from "multer";
+import path from "path";
+import { storage } from "./storage";
+import { insertFolderSchema, insertDocumentSchema, insertMemoSchema } from "@shared/schema";
+
+// Configure multer for file uploads
+const upload = multer({
+  dest: 'uploads/',
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed'));
+    }
+  }
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Serve uploaded files
+  app.use('/uploads', express.static('uploads'));
+
+  // Folder routes
+  app.get("/api/folders", async (req, res) => {
+    try {
+      const folders = await storage.getFolders();
+      res.json(folders);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch folders" });
+    }
+  });
+
+  app.post("/api/folders", async (req, res) => {
+    try {
+      const folderData = insertFolderSchema.parse(req.body);
+      const folder = await storage.createFolder(folderData);
+      res.json(folder);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid folder data" });
+    }
+  });
+
+  app.delete("/api/folders/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteFolder(id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete folder" });
+    }
+  });
+
+  // Document routes
+  app.get("/api/folders/:folderId/documents", async (req, res) => {
+    try {
+      const folderId = parseInt(req.params.folderId);
+      const documents = await storage.getDocumentsByFolder(folderId);
+      res.json(documents);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch documents" });
+    }
+  });
+
+  app.post("/api/documents", async (req, res) => {
+    try {
+      const documentData = insertDocumentSchema.parse(req.body);
+      const document = await storage.createDocument(documentData);
+      res.json(document);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid document data" });
+    }
+  });
+
+  app.delete("/api/documents/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteDocument(id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete document" });
+    }
+  });
+
+  // Memo routes
+  app.get("/api/documents/:documentId/memos", async (req, res) => {
+    try {
+      const documentId = parseInt(req.params.documentId);
+      const memos = await storage.getMemosByDocument(documentId);
+      res.json(memos);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch memos" });
+    }
+  });
+
+  app.post("/api/memos", upload.array('images', 5), async (req, res) => {
+    try {
+      const memoData = insertMemoSchema.parse({
+        content: req.body.content,
+        documentId: parseInt(req.body.documentId),
+        tags: req.body.tags ? JSON.parse(req.body.tags) : [],
+        imageUrls: req.files ? (req.files as Express.Multer.File[]).map(file => `/uploads/${file.filename}`) : []
+      });
+      
+      const memo = await storage.createMemo(memoData);
+      res.json(memo);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid memo data" });
+    }
+  });
+
+  app.patch("/api/memos/:id/likes", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { likes } = req.body;
+      const memo = await storage.updateMemoLikes(id, likes);
+      res.json(memo);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update memo likes" });
+    }
+  });
+
+  app.delete("/api/memos/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteMemo(id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete memo" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

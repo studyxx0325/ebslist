@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(248, 12%, 97%);
+  --foreground: hsl(220, 14%, 4%);
+  --muted: hsl(220, 14%, 96%);
+  --muted-foreground: hsl(220, 5%, 46%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(220, 14%, 4%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(220, 14%, 4%);
+  --border: hsl(220, 13%, 91%);
+  --input: hsl(220, 13%, 91%);
+  --primary: hsl(247, 90%, 54%);
+  --primary-foreground: hsl(210, 100%, 98%);
+  --secondary: hsl(220, 14%, 96%);
+  --secondary-foreground: hsl(220, 9%, 10%);
+  --accent: hsl(220, 14%, 96%);
+  --accent-foreground: hsl(220, 9%, 10%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(220, 14%, 4%);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: hsl(240, 10%, 4%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 4%, 16%);
+  --muted-foreground: hsl(240, 5%, 65%);
+  --popover: hsl(240, 10%, 4%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 4%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 4%, 16%);
+  --input: hsl(240, 4%, 16%);
+  --primary: hsl(247, 90%, 54%);
+  --primary-foreground: hsl(210, 100%, 98%);
+  --secondary: hsl(240, 4%, 16%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 4%, 16%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 63%, 31%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 5%, 84%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .neumorphic-card {
+    @apply bg-gradient-to-br from-slate-50 to-white dark:from-slate-800 dark:to-slate-900;
+    box-shadow: 8px 8px 16px hsl(220, 13%, 85%), -8px -8px 16px hsl(0, 0%, 100%);
+  }
+  
+  .dark .neumorphic-card {
+    box-shadow: 8px 8px 16px hsl(240, 10%, 2%), -8px -8px 16px hsl(240, 4%, 20%);
+  }
+  
+  .neumorphic-button {
+    @apply bg-gradient-to-br from-slate-50 to-white dark:from-slate-800 dark:to-slate-900 transition-all duration-200;
+    box-shadow: 4px 4px 8px hsl(220, 13%, 85%), -4px -4px 8px hsl(0, 0%, 100%);
+  }
+  
+  .neumorphic-button:hover {
+    box-shadow: 2px 2px 4px hsl(220, 13%, 85%), -2px -2px 4px hsl(0, 0%, 100%);
+    transform: translateY(1px);
+  }
+  
+  .neumorphic-button:active {
+    box-shadow: inset 4px 4px 8px hsl(220, 13%, 85%), inset -4px -4px 8px hsl(0, 0%, 100%);
+  }
+  
+  .dark .neumorphic-button {
+    box-shadow: 4px 4px 8px hsl(240, 10%, 2%), -4px -4px 8px hsl(240, 4%, 20%);
+  }
+  
+  .dark .neumorphic-button:hover {
+    box-shadow: 2px 2px 4px hsl(240, 10%, 2%), -2px -2px 4px hsl(240, 4%, 20%);
+  }
+  
+  .dark .neumorphic-button:active {
+    box-shadow: inset 4px 4px 8px hsl(240, 10%, 2%), inset -4px -4px 8px hsl(240, 4%, 20%);
+  }
+  
+  .sidebar-slide {
+    transition: transform 0.3s ease-in-out;
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .memo-card:hover {
+    transform: translateY(-2px);
+    transition: all 0.2s ease;
+  }
+}
