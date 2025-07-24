@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Folder, File, ChevronRight, Moon, Sun, X } from "lucide-react";
+import { Plus, Folder, File, ChevronRight, Moon, Sun, X, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useTheme } from "./theme-provider";
 import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { Folder as FolderType, Document as DocumentType } from "@shared/schema";
 
 interface SidebarProps {
@@ -14,11 +16,13 @@ interface SidebarProps {
   onClose: () => void;
   selectedDocument: number | null;
   onDocumentSelect: (documentId: number, documentName: string) => void;
+  onDocumentDeleted: () => void;
 }
 
-export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, onDocumentDeleted }: SidebarProps) {
   const { theme, setTheme } = useTheme();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [expandedFolders, setExpandedFolders] = useState<Set<number>>(new Set());
   const [newFolderName, setNewFolderName] = useState("");
   const [newDocumentName, setNewDocumentName] = useState("");
@@ -61,6 +65,61 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
       queryClient.invalidateQueries({ queryKey: ["/api/documents"] });
       setNewDocumentName("");
       setSelectedFolderId(null);
+    },
+  });
+
+  const deleteFolderMutation = useMutation({
+    mutationFn: async (folderId: number) => {
+      return apiRequest("DELETE", `/api/folders/${folderId}`);
+    },
+    onSuccess: (_, folderId) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/folders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/documents"] });
+      
+      // Check if any documents in the deleted folder were selected
+      const folderDocuments = documents[folderId] || [];
+      const wasSelectedDocumentDeleted = folderDocuments.some(doc => doc.id === selectedDocument);
+      
+      if (wasSelectedDocumentDeleted) {
+        onDocumentDeleted();
+      }
+      
+      toast({
+        title: "폴더가 삭제되었습니다",
+        description: "폴더와 그 안의 모든 문서가 삭제되었습니다.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "삭제 실패",
+        description: "폴더 삭제 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteDocumentMutation = useMutation({
+    mutationFn: async (documentId: number) => {
+      return apiRequest("DELETE", `/api/documents/${documentId}`);
+    },
+    onSuccess: (_, documentId) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/documents"] });
+      
+      if (selectedDocument === documentId) {
+        onDocumentDeleted();
+      }
+      
+      toast({
+        title: "문서가 삭제되었습니다",
+        description: "문서와 그 안의 모든 메모가 삭제되었습니다.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "삭제 실패",
+        description: "문서 삭제 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -134,6 +193,9 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>새 폴더 만들기</DialogTitle>
+                  <DialogDescription>
+                    새로운 폴더를 생성하여 문서를 정리하세요.
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <Input
@@ -155,21 +217,59 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
             {/* Folder Tree */}
             <div className="space-y-3">
               {folders.map((folder) => (
-                <div key={folder.id} className="folder-item">
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start p-4 h-auto text-base rounded-xl hover:bg-muted transition-all duration-200"
-                    onClick={() => toggleFolder(folder.id)}
-                  >
-                    <ChevronRight
-                      size={18}
-                      className={`mr-3 transition-transform duration-200 ${
-                        expandedFolders.has(folder.id) ? "rotate-90" : ""
-                      }`}
-                    />
-                    <Folder size={18} className={`mr-3 ${getFolderColor(folder.color)}`} />
-                    <span className="font-medium">{folder.name}</span>
-                  </Button>
+                <div key={folder.id} className="folder-item group">
+                  <div className="flex items-center">
+                    <Button
+                      variant="ghost"
+                      className="flex-1 justify-start p-4 h-auto text-base rounded-xl hover:bg-muted transition-all duration-200"
+                      onClick={() => toggleFolder(folder.id)}
+                    >
+                      <ChevronRight
+                        size={18}
+                        className={`mr-3 transition-transform duration-200 ${
+                          expandedFolders.has(folder.id) ? "rotate-90" : ""
+                        }`}
+                      />
+                      <Folder size={18} className={`mr-3 ${getFolderColor(folder.color)}`} />
+                      <span className="font-medium">{folder.name}</span>
+                    </Button>
+                    
+                    {/* Delete Folder Button */}
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-muted-foreground hover:text-destructive rounded-lg"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Trash2 size={14} />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>정말 삭제하시겠습니까?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            이 작업은 되돌릴 수 없습니다.
+                            {documents[folder.id] && documents[folder.id].length > 0 && (
+                              <span className="block mt-2 font-medium text-destructive">
+                                이 폴더 안의 모든 문서도 함께 삭제됩니다.
+                              </span>
+                            )}
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>취소</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => deleteFolderMutation.mutate(folder.id)}
+                            className="bg-destructive hover:bg-destructive/90"
+                          >
+                            삭제
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
 
                   {expandedFolders.has(folder.id) && (
                     <motion.div
@@ -194,6 +294,9 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
                         <DialogContent>
                           <DialogHeader>
                             <DialogTitle>새 문서 만들기</DialogTitle>
+                            <DialogDescription>
+                              새로운 문서를 생성하여 메모를 작성하세요.
+                            </DialogDescription>
                           </DialogHeader>
                           <div className="space-y-4">
                             <Input
@@ -220,20 +323,55 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect }:
 
                       {/* Documents */}
                       {documents[folder.id]?.map((document) => (
-                        <Button
-                          key={document.id}
-                          variant="ghost"
-                          size="sm"
-                          className={`w-full justify-start text-sm py-2.5 px-3 rounded-lg transition-all duration-200 ${
-                            selectedDocument === document.id
-                              ? "bg-primary/10 text-primary font-medium"
-                              : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                          }`}
-                          onClick={() => onDocumentSelect(document.id, document.name)}
-                        >
-                          <File size={14} className="mr-2" />
-                          {document.name}
-                        </Button>
+                        <div key={document.id} className="flex items-center group">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className={`flex-1 justify-start text-sm py-2.5 px-3 rounded-lg transition-all duration-200 ${
+                              selectedDocument === document.id
+                                ? "bg-primary/10 text-primary font-medium"
+                                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                            }`}
+                            onClick={() => onDocumentSelect(document.id, document.name)}
+                          >
+                            <File size={14} className="mr-2" />
+                            {document.name}
+                          </Button>
+                          
+                          {/* Delete Document Button */}
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-muted-foreground hover:text-destructive rounded-lg"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <Trash2 size={12} />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>정말 삭제하시겠습니까?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  이 작업은 되돌릴 수 없습니다.
+                                  <span className="block mt-2 font-medium text-destructive">
+                                    이 문서 안의 모든 메모도 함께 삭제됩니다.
+                                  </span>
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>취소</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => deleteDocumentMutation.mutate(document.id)}
+                                  className="bg-destructive hover:bg-destructive/90"
+                                >
+                                  삭제
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
                       ))}
                     </motion.div>
                   )}

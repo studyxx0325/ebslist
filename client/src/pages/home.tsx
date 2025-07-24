@@ -20,6 +20,10 @@ export default function Home() {
     }
   };
 
+  const handleDocumentDeleted = () => {
+    setSelectedDocument(null);
+  };
+
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar
@@ -27,6 +31,7 @@ export default function Home() {
         onClose={() => setSidebarOpen(false)}
         selectedDocument={selectedDocument?.id || null}
         onDocumentSelect={handleDocumentSelect}
+        onDocumentDeleted={handleDocumentDeleted}
       />
 
       <main className="flex-1 flex flex-col overflow-hidden">
