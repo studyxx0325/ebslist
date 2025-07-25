@@ -33,6 +33,7 @@ export function SidebarFirestore({
   const [newFolderName, setNewFolderName] = useState("");
   const [newDocumentName, setNewDocumentName] = useState("");
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [documentDialogOpen, setDocumentDialogOpen] = useState(false);
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [isCreatingDocument, setIsCreatingDocument] = useState(false);
   const [isDeletingFolder, setIsDeletingFolder] = useState<string | null>(null);
@@ -80,11 +81,15 @@ export function SidebarFirestore({
     setIsCreatingDocument(true);
     try {
       await createDocument(selectedFolderId, newDocumentName.trim());
+      
+      // Reset form and close dialog
       setNewDocumentName("");
       setSelectedFolderId(null);
+      setDocumentDialogOpen(false);
+      
       toast({
         title: "문서가 생성되었습니다",
-        description: `"${newDocumentName}" 문서가 성공적으로 생성되었습니다.`,
+        description: `"${newDocumentName.trim()}" 문서가 성공적으로 생성되었습니다.`,
       });
     } catch (error) {
       console.error("Error creating document:", error);
@@ -311,13 +316,22 @@ export function SidebarFirestore({
                         exit={{ opacity: 0, height: 0 }}
                       >
                         {/* Add Document Button */}
-                        <Dialog>
+                        <Dialog open={documentDialogOpen && selectedFolderId === folder.id} onOpenChange={(open) => {
+                          setDocumentDialogOpen(open);
+                          if (!open) {
+                            setSelectedFolderId(null);
+                            setNewDocumentName("");
+                          }
+                        }}>
                           <DialogTrigger asChild>
                             <Button
                               variant="ghost"
                               size="sm"
                               className="w-full justify-start text-sm text-muted-foreground hover:text-primary py-2 px-3 rounded-lg"
-                              onClick={() => setSelectedFolderId(folder.id)}
+                              onClick={() => {
+                                setSelectedFolderId(folder.id);
+                                setDocumentDialogOpen(true);
+                              }}
                             >
                               <Plus size={14} className="mr-2" />
                               새 문서 추가
