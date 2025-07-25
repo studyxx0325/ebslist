@@ -430,12 +430,15 @@ export default function Dashboard() {
                 </Card>
 
                 {/* 2. 문학 중요 작품 TOP 10 */}
-                <Card className="border-muted-foreground/20">
-                  <CardHeader className="pb-4">
+                <Card className="border-muted-foreground/20 relative">
+                  <CardHeader className="pb-4 relative">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <BookOpen className="h-5 w-5" />
                       문학 중요 작품 TOP 10
                     </CardTitle>
+                    <span className="absolute top-6 right-6 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-md">
+                      중복횟수
+                    </span>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
@@ -450,12 +453,9 @@ export default function Dashboard() {
                               <p className="text-xs text-muted-foreground">{work.author}</p>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">중복횟수</span>
-                            <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
-                              <span>★</span> {work.count}
-                            </Badge>
-                          </div>
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
+                            <span>★</span> {work.count}
+                          </Badge>
                         </div>
                       )) : (
                         <p className="text-muted-foreground text-center py-8">
