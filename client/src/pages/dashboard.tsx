@@ -397,10 +397,13 @@ export default function Dashboard() {
                 {/* 1. 비문학 중요 키워드 TOP 10 */}
                 <Card className="border-muted-foreground/20">
                   <CardHeader className="pb-4">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Hash className="h-5 w-5" />
-                      비문학 중요 키워드 TOP 10
-                    </CardTitle>
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Hash className="h-5 w-5" />
+                        비문학 중요 키워드 TOP 10
+                      </CardTitle>
+                      <span className="text-xs text-muted-foreground">중복횟수</span>
+                    </div>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
@@ -412,12 +415,9 @@ export default function Dashboard() {
                             </div>
                             <span className="font-medium text-foreground">{item.keyword}</span>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">중복횟수</span>
-                            <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
-                              <span>★</span> {item.count}
-                            </Badge>
-                          </div>
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
+                            <span>★</span> {item.count}
+                          </Badge>
                         </div>
                       )) : (
                         <p className="text-muted-foreground text-center py-8">
