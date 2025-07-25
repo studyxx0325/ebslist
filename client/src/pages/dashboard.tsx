@@ -1,25 +1,38 @@
 import { useState, useMemo } from "react";
-import { Search, BookOpen, TrendingUp, Hash, Clock, BarChart3, FileText, Menu } from "lucide-react";
+import { Search, BookOpen, TrendingUp, Hash, Play, BarChart3, FileText, Menu, Plus } from "lucide-react";
 import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { SidebarFirestore } from "@/components/sidebar-firestore";
+import { VideoCard } from "@/components/video-card";
+import { VideoForm } from "@/components/video-form";
+import { VideosModal } from "@/components/videos-modal";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useAllMemos, useFolders, useAllDocuments } from "@/hooks/useFirestore";
+import { useAllMemos, useFolders, useAllDocuments, useVideos } from "@/hooks/useFirestore";
 import type { LiteraryWork, FirestoreFolder, FirestoreDocument, FirestoreMemo } from "@shared/schema";
 
 export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<LiteraryWork[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [videoFormOpen, setVideoFormOpen] = useState(false);
+  const [videosModalOpen, setVideosModalOpen] = useState(false);
   const isMobile = useIsMobile();
 
   // Fetch data from Firestore
   const { folders, loading: foldersLoading } = useFolders();
   const { documentsMap, loading: documentsLoading } = useAllDocuments();
   const { memos: allMemos, loading: memosLoading } = useAllMemos();
+  const { videos, loading: videosLoading } = useVideos();
 
   // Convert to arrays for compatibility
   const allDocuments = useMemo(() => {
@@ -169,24 +182,7 @@ export default function Dashboard() {
       .map(([title, count]) => ({ title, author: "작가미상", count }));
   }, [filteredMemos, selectedWorkType]);
 
-  // 최근 메모 기록 (10개)
-  const recentMemos = useMemo(() => {
-    if (!Array.isArray(filteredMemos)) return [];
 
-    return filteredMemos
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 10)
-      .map(memo => {
-        // For Firestore, document name lookup would need proper subcollection querying
-        return {
-          id: memo.id,
-          content: memo.content.slice(0, 100),
-          documentName: selectedDocument?.name || "전체 문서",
-          tags: memo.tags || [],
-          createdAt: memo.createdAt
-        };
-      });
-  }, [filteredMemos, allDocuments]);
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
@@ -514,48 +510,74 @@ export default function Dashboard() {
                   </CardContent>
                 </Card>
 
-                {/* 4. 최근 메모 추가 기록 */}
+                {/* 4. 관련 영상 */}
                 <Card className="border-muted-foreground/20">
                   <CardHeader className="pb-4">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Clock className="h-5 w-5" />
-                      최근 메모 추가 기록
-                    </CardTitle>
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Play className="h-5 w-5" />
+                        관련 영상
+                      </CardTitle>
+                      <div className="flex gap-2">
+                        <Dialog open={videoFormOpen} onOpenChange={setVideoFormOpen}>
+                          <DialogTrigger asChild>
+                            <Button size="sm" variant="outline">
+                              <Plus size={16} className="mr-1" />
+                              추가하기
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-md">
+                            <DialogHeader>
+                              <DialogTitle>새 영상 추가</DialogTitle>
+                            </DialogHeader>
+                            <VideoForm 
+                              onSubmit={() => setVideoFormOpen(false)}
+                              onCancel={() => setVideoFormOpen(false)}
+                            />
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+                    </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-3">
-                      {recentMemos.length > 0 ? recentMemos.map((memo) => (
-                        <div key={memo.id} className="p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-all duration-200">
-                          <div className="flex items-start justify-between mb-2">
-                            <div className="flex-1">
-                              <p className="text-sm text-muted-foreground mb-1">
-                                📄 {memo.documentName}
-                              </p>
-                              <p className="text-sm text-foreground line-clamp-2">{memo.content}</p>
-                            </div>
-                          </div>
-                          {memo.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-2">
-                              {memo.tags.slice(0, 3).map((tag) => (
-                                <Badge key={tag} variant="secondary" className="text-xs px-2 py-1">
-                                  #{tag}
-                                </Badge>
-                              ))}
-                              {memo.tags.length > 3 && (
-                                <span className="text-xs text-muted-foreground">+{memo.tags.length - 3}개 더</span>
-                              )}
-                            </div>
-                          )}
+                    {videosLoading ? (
+                      <div className="text-center text-muted-foreground py-8">
+                        영상을 불러오는 중...
+                      </div>
+                    ) : videos.length === 0 ? (
+                      <div className="text-center text-muted-foreground py-8">
+                        등록된 관련 영상이 없습니다.<br />
+                        새 영상을 추가해보세요.
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                          {videos.slice(0, 4).map((video) => (
+                            <VideoCard key={video.id} video={video} />
+                          ))}
                         </div>
-                      )) : (
-                        <p className="text-muted-foreground text-center py-8">
-                          메모를 추가하면 최근 활동 기록이 표시됩니다.<br />
-                          문서를 선택하고 메모를 작성해보세요.
-                        </p>
-                      )}
-                    </div>
+                        {videos.length > 4 && (
+                          <div className="text-center">
+                            <Button
+                              variant="outline"
+                              onClick={() => setVideosModalOpen(true)}
+                              className="w-full"
+                            >
+                              <Plus size={16} className="mr-1" />
+                              더보기 ({videos.length - 4}개 더)
+                            </Button>
+                          </div>
+                        )}
+                      </>
+                    )}
                   </CardContent>
                 </Card>
+
+                {/* Videos Modal */}
+                <VideosModal 
+                  isOpen={videosModalOpen}
+                  onClose={() => setVideosModalOpen(false)}
+                />
               </div>
             </div>
           </div>

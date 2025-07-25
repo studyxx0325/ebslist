@@ -3,9 +3,10 @@ import {
   subscribeFolders, 
   subscribeDocuments, 
   subscribeMemos, 
-  subscribeAllMemos 
+  subscribeAllMemos,
+  subscribeVideos
 } from "@/lib/firestore";
-import type { FirestoreFolder, FirestoreDocument, FirestoreMemo } from "@shared/schema";
+import type { FirestoreFolder, FirestoreDocument, FirestoreMemo, FirestoreVideo } from "@shared/schema";
 
 // Hook for folders
 export const useFolders = () => {
@@ -124,4 +125,21 @@ export const useAllDocuments = () => {
   }, [folders]);
 
   return { documentsMap, loading };
+};
+
+// Hook for videos
+export const useVideos = () => {
+  const [videos, setVideos] = useState<FirestoreVideo[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = subscribeVideos((videos) => {
+      setVideos(videos);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  return { videos, loading };
 };

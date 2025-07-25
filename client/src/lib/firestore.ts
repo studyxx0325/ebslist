@@ -13,7 +13,7 @@ import {
   DocumentReference 
 } from "firebase/firestore";
 import { db } from "./firebase";
-import type { FirestoreFolder, FirestoreDocument, FirestoreMemo } from "@shared/schema";
+import type { FirestoreFolder, FirestoreDocument, FirestoreMemo, FirestoreVideo } from "@shared/schema";
 
 // Collection references
 export const foldersCollection = collection(db, "folders");
@@ -23,6 +23,8 @@ export const documentsCollection = (folderId: string) =>
 
 export const memosCollection = (folderId: string, documentId: string) => 
   collection(db, "folders", folderId, "documents", documentId, "memos");
+
+export const videosCollection = collection(db, "videos");
 
 // Folder operations
 export const createFolder = async (name: string): Promise<string> => {
@@ -298,5 +300,74 @@ export const createSampleData = async (): Promise<void> => {
     console.log("Sample data created successfully!");
   } catch (error) {
     console.error("Error creating sample data:", error);
+  }
+};
+
+// Video operations
+export const createVideo = async (
+  url: string,
+  title: string,
+  thumbnail: string,
+  tags: string[]
+): Promise<string> => {
+  const docRef = await addDoc(videosCollection, {
+    url,
+    title,
+    thumbnail,
+    tags,
+    createdAt: Timestamp.now(),
+  });
+  return docRef.id;
+};
+
+export const deleteVideo = async (videoId: string): Promise<void> => {
+  await deleteDoc(doc(db, "videos", videoId));
+};
+
+export const subscribeVideos = (callback: (videos: FirestoreVideo[]) => void) => {
+  const q = query(videosCollection, orderBy("createdAt", "desc"));
+  return onSnapshot(q, (snapshot) => {
+    const videos: FirestoreVideo[] = [];
+    snapshot.forEach((doc) => {
+      videos.push({
+        id: doc.id,
+        url: doc.data().url,
+        title: doc.data().title,
+        thumbnail: doc.data().thumbnail,
+        tags: doc.data().tags || [],
+        createdAt: doc.data().createdAt?.toDate() || new Date(),
+      });
+    });
+    callback(videos);
+  });
+};
+
+// YouTube URL utilities
+export const extractYouTubeVideoId = (url: string): string | null => {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+    /youtube\.com\/watch\?.*v=([^&\n?#]+)/
+  ];
+  
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+  return null;
+};
+
+export const getYouTubeThumbnail = (videoId: string): string => {
+  return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+};
+
+export const getYouTubeTitle = async (url: string): Promise<string> => {
+  const videoId = extractYouTubeVideoId(url);
+  if (!videoId) return "YouTube 영상";
+  
+  try {
+    // This is a simple fallback - in production you'd use YouTube API
+    return `YouTube 영상 (${videoId})`;
+  } catch (error) {
+    return "YouTube 영상";
   }
 };

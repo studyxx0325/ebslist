@@ -26,6 +26,15 @@ export interface FirestoreMemo {
   createdAt: Date;
 }
 
+export interface FirestoreVideo {
+  id: string;
+  url: string;
+  title: string;
+  thumbnail: string;
+  tags: string[];
+  createdAt: Date;
+}
+
 // Literary works tracking schema
 export const literaryWorks = pgTable("literary_works", {
   id: serial("id").primaryKey(),
