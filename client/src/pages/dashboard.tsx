@@ -91,7 +91,7 @@ export default function Dashboard() {
     return allMemos;
   }, [allMemos, selectedDocument]);
 
-  // 비문학 중요 키워드 (2회 이상)
+  // 비문학 중요 키워드 (1회 이상)
   const importantKeywords = useMemo(() => {
     if (!Array.isArray(filteredMemos)) return [];
 
@@ -105,13 +105,13 @@ export default function Dashboard() {
     }, {} as Record<string, number>);
 
     return Object.entries(keywordCounts)
-      .filter(([, count]) => count >= 2) // 2회 이상만
+      .filter(([, count]) => count >= 1) // 1회 이상으로 완화
       .sort(([,a], [,b]) => b - a)
       .slice(0, 10)
       .map(([keyword, count]) => ({ keyword, count }));
   }, [filteredMemos]);
 
-  // 문학 중요 작품 (2회 이상) - 태그에서 작품명으로 추정
+  // 문학 중요 작품 (1회 이상) - 태그에서 작품명으로 추정
   const importantWorks = useMemo(() => {
     if (!Array.isArray(filteredMemos)) return [];
 
@@ -125,7 +125,7 @@ export default function Dashboard() {
     }, {} as Record<string, number>);
 
     return Object.entries(workCounts)
-      .filter(([, count]) => count >= 2) // 2회 이상만
+      .filter(([, count]) => count >= 1) // 1회 이상으로 완화
       .sort(([,a], [,b]) => b - a)
       .slice(0, 10)
       .map(([title, count]) => ({ 
