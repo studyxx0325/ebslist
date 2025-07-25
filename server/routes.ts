@@ -178,6 +178,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all documents across all folders
+  app.get("/api/documents", async (req, res) => {
+    try {
+      const folders = await storage.getFolders();
+      const allDocuments = [];
+      for (const folder of folders) {
+        const documents = await storage.getDocumentsByFolder(folder.id);
+        allDocuments.push(...documents);
+      }
+      res.json(allDocuments);
+    } catch (error) {
+      console.error("Error fetching all documents:", error);
+      res.status(500).json({ error: "Failed to fetch documents" });
+    }
+  });
+
+  // Get all memos across all documents
+  app.get("/api/memos", async (req, res) => {
+    try {
+      const folders = await storage.getFolders();
+      const allMemos = [];
+      for (const folder of folders) {
+        const documents = await storage.getDocumentsByFolder(folder.id);
+        for (const document of documents) {
+          const memos = await storage.getMemosByDocument(document.id);
+          allMemos.push(...memos);
+        }
+      }
+      res.json(allMemos);
+    } catch (error) {
+      console.error("Error fetching all memos:", error);
+      res.status(500).json({ error: "Failed to fetch memos" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
