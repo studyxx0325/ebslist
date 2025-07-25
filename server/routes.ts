@@ -4,7 +4,7 @@ import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
 import { storage } from "./storage";
-import { insertFolderSchema, insertDocumentSchema, insertMemoSchema } from "@shared/schema";
+import { insertFolderSchema, insertDocumentSchema, insertMemoSchema, insertLiteraryWorkSchema } from "@shared/schema";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -24,6 +24,50 @@ const upload = multer({
 export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use('/uploads', express.static('uploads'));
+
+  // Literary Works routes
+  app.get("/api/literary-works", async (req, res) => {
+    try {
+      const works = await storage.getLiteraryWorks();
+      res.json(works);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch literary works" });
+    }
+  });
+
+  app.get("/api/literary-works/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) {
+        res.status(400).json({ message: "Query parameter 'q' is required" });
+        return;
+      }
+      const works = await storage.searchLiteraryWorks(query);
+      res.json(works);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to search literary works" });
+    }
+  });
+
+  app.post("/api/literary-works", async (req, res) => {
+    try {
+      const workData = insertLiteraryWorkSchema.parse(req.body);
+      const work = await storage.createLiteraryWork(workData);
+      res.json(work);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid literary work data" });
+    }
+  });
+
+  app.delete("/api/literary-works/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteLiteraryWork(id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete literary work" });
+    }
+  });
 
   // Folder routes
   app.get("/api/folders", async (req, res) => {

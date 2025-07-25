@@ -2,6 +2,19 @@ import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Literary works tracking schema
+export const literaryWorks = pgTable("literary_works", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  author: text("author").notNull(),
+  publisher: text("publisher").notNull(), // 이감, 상상, 바탕 등
+  year: integer("year"),
+  keywords: text("keywords").array().default([]),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Keep existing schema for backward compatibility
 export const folders = pgTable("folders", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -24,6 +37,11 @@ export const memos = pgTable("memos", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const insertLiteraryWorkSchema = createInsertSchema(literaryWorks).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertFolderSchema = createInsertSchema(folders).omit({
   id: true,
 });
@@ -38,9 +56,11 @@ export const insertMemoSchema = createInsertSchema(memos).omit({
   createdAt: true,
 });
 
+export type LiteraryWork = typeof literaryWorks.$inferSelect;
 export type Folder = typeof folders.$inferSelect;
 export type Document = typeof documents.$inferSelect;
 export type Memo = typeof memos.$inferSelect;
+export type InsertLiteraryWork = z.infer<typeof insertLiteraryWorkSchema>;
 export type InsertFolder = z.infer<typeof insertFolderSchema>;
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;
 export type InsertMemo = z.infer<typeof insertMemoSchema>;

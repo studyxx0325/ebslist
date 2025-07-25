@@ -1,12 +1,12 @@
-# Memo Management Application
+# Literary Works Tracking and Analysis Application
 
 ## Overview
 
-This is a full-stack web application for organizing and managing memos within folders and documents. The application features a ChatGPT-style interface with a collapsible sidebar and Twitter-feed style memo layout. Users can create folders, add documents to those folders, and create rich memos with text content, tags, and images. The design emphasizes a modern, soft, and emotional aesthetic with deep navy dark mode colors, rounded corners, and spacious layouts. Built with modern React frontend and Express.js backend, it uses in-memory storage for development.
+This is a full-stack web application for tracking and analyzing literary works with a modern dashboard-style interface. The application features a ChatGPT-style collapsible sidebar for navigation and a comprehensive dashboard home screen that displays analytics about literary works including statistics, keyword analysis, and publication data. Users can search through literary works by title, author, and keywords (including hashtag syntax), view analytics about most frequent works and publishers, and access a separate memo organization system. The design emphasizes a modern, soft, and emotional aesthetic with deep navy dark mode colors, rounded corners, and spacious layouts.
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+Preferred communication style: Simple, everyday language (Korean responses).
 
 ## System Architecture
 
@@ -36,16 +36,19 @@ Preferred communication style: Simple, everyday language.
 ## Key Components
 
 ### Database Schema
-The application uses three main entities:
-- **Folders**: Organize documents with name and color properties
-- **Documents**: Belong to folders and contain memos
-- **Memos**: Rich content with text, tags array, image URLs array, likes counter, and timestamps
+The application uses four main entities:
+- **Literary Works**: Core content with title, author, publisher, year, keywords array, and description
+- **Folders**: Organize documents with name and color properties (legacy memo system)
+- **Documents**: Belong to folders and contain memos (legacy memo system)
+- **Memos**: Rich content with text, tags array, image URLs array, likes counter, and timestamps (legacy memo system)
 
 ### API Endpoints
-- `/api/folders` - CRUD operations for folder management
-- `/api/folders/:id/documents` - Document management within folders
-- `/api/documents/:id/memos` - Memo management within documents
-- `/api/memos/:id/likes` - Like/unlike functionality
+- `/api/literary-works` - CRUD operations for literary works management
+- `/api/literary-works/search` - Search literary works by query with hashtag support
+- `/api/folders` - CRUD operations for folder management (legacy memo system)
+- `/api/folders/:id/documents` - Document management within folders (legacy memo system)  
+- `/api/documents/:id/memos` - Memo management within documents (legacy memo system)
+- `/api/memos/:id/likes` - Like/unlike functionality (legacy memo system)
 - `/uploads` - Static file serving for uploaded images
 
 ### Frontend Components

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Folder, File, ChevronRight, Moon, Sun, X, Trash2 } from "lucide-react";
+import { useLocation } from "wouter";
+import { Plus, Folder, File, ChevronRight, Moon, Sun, X, Trash2, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -23,6 +24,7 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, o
   const { theme, setTheme } = useTheme();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [expandedFolders, setExpandedFolders] = useState<Set<number>>(new Set());
   const [newFolderName, setNewFolderName] = useState("");
   const [newDocumentName, setNewDocumentName] = useState("");
@@ -166,9 +168,16 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, o
         <div className="flex flex-col h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-8 border-b border-border">
-            <h1 className="text-2xl font-bold flex items-center text-foreground">
-              <File className="mr-3 text-primary" size={24} />
-              메모정리
+            <h1 
+              className="text-2xl font-bold flex items-center text-foreground cursor-pointer hover:opacity-80 transition-opacity duration-200"
+              onClick={() => {
+                setLocation("/");
+                onDocumentDeleted(); // Reset selected document when going to dashboard
+                onClose(); // Close sidebar on mobile
+              }}
+            >
+              <BookOpen className="mr-3 text-primary" size={24} />
+              문학작품 분석
             </h1>
             <Button
               variant="ghost"
