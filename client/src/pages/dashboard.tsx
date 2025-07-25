@@ -165,18 +165,18 @@ export default function Dashboard() {
       />
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header with toggle button */}
-        <div className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        {/* Header with ChatGPT-style toggle button */}
+        <div className="flex items-center p-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"
-              size="icon"
+              size="sm"
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="hover:bg-muted/50"
+              className="w-10 h-10 p-0 hover:bg-muted/70 transition-all duration-200 border border-muted-foreground/20 hover:border-muted-foreground/40"
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <BookOpen className="h-6 w-6 text-primary" />
               <Link href="/" className="hover:opacity-80 transition-opacity">
                 <h1 className="text-xl font-bold text-foreground">문학작품 분석</h1>
@@ -234,15 +234,30 @@ export default function Dashboard() {
               </Card>
             )}
 
-            {/* Dashboard Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {/* Welcome Message or Dashboard Stats */}
+            {(Array.isArray(allMemos) && allMemos.length === 0) ? (
+              <div className="text-center py-16">
+                <div className="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center">
+                  <BookOpen className="w-16 h-16 text-primary" />
+                </div>
+                <h2 className="text-2xl font-bold text-foreground mb-4">문학작품 분석을 시작해보세요!</h2>
+                <p className="text-muted-foreground text-lg max-w-md mx-auto leading-relaxed">
+                  사이드바에서 폴더를 만들고 문서를 추가한 후 메모를 작성하면<br />
+                  여기에 실시간 통계가 표시됩니다.
+                </p>
+                <div className="mt-8 text-sm text-muted-foreground">
+                  <p>💡 추천: 이감, 상상, 바탕 폴더를 만들어 기관별로 분류해보세요</p>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
               {/* Total Works */}
               <Card className="border-muted-foreground/20">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">전체 메모</p>
-                      <p className="text-3xl font-bold text-foreground">{allMemos.length}</p>
+                      <p className="text-3xl font-bold text-foreground">{Array.isArray(allMemos) ? allMemos.length : 0}</p>
                     </div>
                     <FileText className="h-8 w-8 text-primary" />
                   </div>
@@ -255,7 +270,7 @@ export default function Dashboard() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">기관/폴더</p>
-                      <p className="text-3xl font-bold text-foreground">{folders.length}</p>
+                      <p className="text-3xl font-bold text-foreground">{Array.isArray(folders) ? folders.length : 0}</p>
                     </div>
                     <BarChart3 className="h-8 w-8 text-primary" />
                   </div>
@@ -268,7 +283,7 @@ export default function Dashboard() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">문서</p>
-                      <p className="text-3xl font-bold text-foreground">{allDocuments.length}</p>
+                      <p className="text-3xl font-bold text-foreground">{Array.isArray(allDocuments) ? allDocuments.length : 0}</p>
                     </div>
                     <BookOpen className="h-8 w-8 text-primary" />
                   </div>
@@ -287,10 +302,13 @@ export default function Dashboard() {
                   </div>
                 </CardContent>
               </Card>
-            </div>
+              </div>
+            )}
 
             {/* Analytics Charts */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            {Array.isArray(allMemos) && allMemos.length > 0 && (
+              <div className="space-y-8">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               {/* Top Works */}
               <Card className="border-muted-foreground/20">
                 <CardHeader className="pb-4">
@@ -416,7 +434,9 @@ export default function Dashboard() {
                   </div>
                 </CardContent>
               </Card>
-            </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

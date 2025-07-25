@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack web application for tracking and analyzing literary works with a modern dashboard-style interface. The application features a ChatGPT-style collapsible sidebar for navigation and a comprehensive dashboard home screen that displays analytics about literary works including statistics, keyword analysis, and publication data. Users can search through literary works by title, author, and keywords (including hashtag syntax), view analytics about most frequent works and publishers, and access a separate memo organization system. The design emphasizes a modern, soft, and emotional aesthetic with deep navy dark mode colors, rounded corners, and spacious layouts.
+This is a full-stack web application for tracking and analyzing literary works with a modern dashboard-style interface. The application features a **ChatGPT-style sliding sidebar** with a prominent toggle button and **Twitter-style memo composition interface**. The dashboard dynamically displays real-time analytics based on actual folder/memo content, including keyword analysis, institutional statistics (이감/상상/바탕), and publication data. Users can create folders, documents, and write memos with tags, with all statistics generated from actual user content rather than dummy data. The design emphasizes a modern, soft, and emotional aesthetic with smooth animations and responsive mobile support.
 
 ## User Preferences
 
@@ -52,9 +52,10 @@ The application uses four main entities:
 - `/uploads` - Static file serving for uploaded images
 
 ### Frontend Components
-- **Sidebar**: Collapsible navigation with folder/document tree
+- **Sidebar**: ChatGPT-style sliding sidebar with smooth animations and fixed overlay
+- **Dashboard**: Real-time analytics dashboard with dynamic statistics or welcome message when empty
+- **TwitterStyleMemoForm**: Twitter-inspired memo composition with profile icon, action buttons, and character counter
 - **MemoFeed**: Main content area displaying memos for selected document
-- **MemoForm**: Rich memo creation with image upload and tagging
 - **ThemeProvider**: Dark/light mode toggle functionality
 
 ## Data Flow
@@ -98,4 +99,20 @@ The application uses four main entities:
 - **Logging**: Structured request/response logging for API endpoints
 - **File Serving**: Development file upload handling with persistent storage
 
-The application follows a monorepo structure with shared TypeScript definitions, making it easy to maintain type safety across the full stack while providing a rich, interactive user experience for memo management.
+## Recent Changes (January 2025)
+
+### UI Structure Improvements
+- **ChatGPT-style Toggle Button**: Implemented prominent toggle button (☰) in top-left corner with proper sizing and hover effects
+- **Sliding Sidebar Animation**: Enhanced sidebar with smooth spring animations and full-screen mobile overlay
+- **Twitter-style Memo Form**: Complete redesign of memo composition interface with profile icon, action buttons, and "게시하기" button
+- **Dynamic Dashboard**: Replaced all dummy data with real-time statistics from actual folder/memo structure
+- **Welcome State**: Added informative welcome message when no data exists, guiding users to create content
+
+### Technical Updates
+- Removed all hardcoded dummy data from dashboard analytics
+- Implemented proper array safety checks to prevent runtime errors
+- Enhanced mobile responsiveness with ChatGPT-style sidebar behavior
+- Added character counter and image upload preview in memo form
+- Integrated real folder names (이감/상상/바탕) for institutional analytics
+
+The application follows a monorepo structure with shared TypeScript definitions, making it easy to maintain type safety across the full stack while providing a rich, interactive user experience for literary work analysis and memo management.

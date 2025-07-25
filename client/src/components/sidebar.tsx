@@ -151,7 +151,7 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, o
     <>
       {/* Overlay */}
       <motion.div
-        className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+        className="fixed inset-0 bg-black/60 z-40"
         initial={{ opacity: 0 }}
         animate={{ opacity: isOpen ? 1 : 0 }}
         style={{ pointerEvents: isOpen ? "auto" : "none" }}
@@ -160,10 +160,15 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, o
 
       {/* Sidebar */}
       <motion.aside
-        className="sidebar-slide fixed lg:relative z-50 lg:z-auto w-80 h-full modern-card border-r border-border rounded-none lg:rounded-r-3xl"
+        className="fixed z-50 w-80 h-full bg-background border-r border-border"
         initial={{ x: -320 }}
         animate={{ x: isOpen ? 0 : -320 }}
-        transition={{ type: "spring", damping: 25, stiffness: 200 }}
+        transition={{ 
+          type: "spring", 
+          damping: 30, 
+          stiffness: 300,
+          mass: 0.8
+        }}
       >
         <div className="flex flex-col h-full">
           {/* Header */}
@@ -331,7 +336,7 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, o
                       </Dialog>
 
                       {/* Documents */}
-                      {documents[folder.id]?.map((document) => (
+                      {(documents[folder.id] || []).map((document) => (
                         <div key={document.id} className="flex items-center group">
                           <Button
                             variant="ghost"

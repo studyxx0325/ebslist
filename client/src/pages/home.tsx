@@ -3,6 +3,7 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sidebar } from "@/components/sidebar";
 import { MemoFeed } from "@/components/memo-feed";
+import { TwitterStyleMemoForm } from "@/components/memo-form-twitter";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function Home() {
@@ -27,7 +28,7 @@ export default function Home() {
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar
-        isOpen={sidebarOpen || !isMobile}
+        isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         selectedDocument={selectedDocument?.id || null}
         onDocumentSelect={handleDocumentSelect}
@@ -35,26 +36,29 @@ export default function Home() {
       />
 
       <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Mobile Header */}
-        {isMobile && (
-          <header className="bg-card border-b border-border px-6 py-4 lg:hidden">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="modern-button"
-              onClick={() => setSidebarOpen(true)}
-            >
-              <Menu size={22} />
-            </Button>
-          </header>
-        )}
+        {/* Header with ChatGPT-style toggle button */}
+        <div className="flex items-center p-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="w-10 h-10 p-0 hover:bg-muted/70 transition-all duration-200 border border-muted-foreground/20 hover:border-muted-foreground/40"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+        </div>
 
         {/* Content Area */}
         {selectedDocument ? (
-          <MemoFeed
-            documentId={selectedDocument.id}
-            documentName={selectedDocument.name}
-          />
+          <div className="flex-1 flex flex-col overflow-hidden">
+            <TwitterStyleMemoForm documentId={selectedDocument.id} />
+            <div className="flex-1 overflow-hidden">
+              <MemoFeed
+                documentId={selectedDocument.id}
+                documentName={selectedDocument.name}
+              />
+            </div>
+          </div>
         ) : (
           <div className="h-full flex items-center justify-center">
             <div className="text-center p-12">
