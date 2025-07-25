@@ -387,12 +387,15 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
             </div>
           </div>
 
-          {/* Title */}
+          {/* Title and Author */}
           {memo.title && (
             <div>
               <h3 className="text-lg font-bold text-foreground leading-relaxed">
                 {memo.title}
               </h3>
+              {memo.author && (
+                <p className="text-sm text-muted-foreground mt-1">{memo.author}</p>
+              )}
             </div>
           )}
 

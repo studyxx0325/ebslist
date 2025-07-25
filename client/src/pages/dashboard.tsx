@@ -210,15 +210,31 @@ export default function Dashboard() {
   const handleSearch = (query: string) => {
     setSearchQuery(query);
     if (query.trim() && Array.isArray(allMemos)) {
-      // Search in memos by content, title, and tags - now with path information
-      const filteredMemos = allMemos.filter(memo => 
-        memo.content.toLowerCase().includes(query.toLowerCase()) ||
-        memo.title.toLowerCase().includes(query.toLowerCase()) ||
-        memo.tags?.some(tag => tag.toLowerCase().includes(query.toLowerCase())) ||
-        (query.startsWith('#') && memo.tags?.some(tag => 
-          tag.toLowerCase().includes(query.slice(1).toLowerCase())
-        ))
-      );
+      // Search in memos by content, title, tags, and author - with enhanced filtering
+      const queryLower = query.toLowerCase();
+      const isHashtagSearch = query.startsWith('#');
+      const searchTerm = isHashtagSearch ? query.slice(1).toLowerCase() : queryLower;
+      
+      const filteredMemos = allMemos.filter(memo => {
+        // Content search
+        const contentMatch = memo.content.toLowerCase().includes(queryLower);
+        
+        // Title search
+        const titleMatch = memo.title.toLowerCase().includes(queryLower);
+        
+        // Author search (새로 추가된 기능)
+        const authorMatch = memo.author && memo.author.toLowerCase().includes(queryLower);
+        
+        // Tags search
+        const tagMatch = memo.tags?.some(tag => tag.toLowerCase().includes(queryLower));
+        
+        // Hashtag search (# prefix)
+        const hashtagMatch = isHashtagSearch && memo.tags?.some(tag => 
+          tag.toLowerCase().includes(searchTerm)
+        );
+        
+        return contentMatch || titleMatch || authorMatch || tagMatch || hashtagMatch;
+      });
       
       setSearchResults(filteredMemos as FirestoreMemoWithPath[]);
     } else {
@@ -337,7 +353,15 @@ export default function Dashboard() {
                               <h3 className="font-semibold text-foreground mb-1 line-clamp-1">
                                 {result.title || (result.content && result.content.split('\n')[0].slice(0, 50)) || "제목 없음"}
                               </h3>
-                              <p className="text-sm text-muted-foreground">{result.type}</p>
+                              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <span>{result.type}</span>
+                                {result.author && (
+                                  <>
+                                    <span>•</span>
+                                    <span className="text-xs">{result.author}</span>
+                                  </>
+                                )}
+                              </div>
                               {folderName && documentName && (
                                 <p className="text-xs text-muted-foreground/60">{folderName} → {documentName}</p>
                               )}
