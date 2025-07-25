@@ -182,10 +182,17 @@ export function SidebarFirestore({
         <div className="flex flex-col h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-8 border-b border-border">
-            <h1 className="text-2xl font-bold flex items-center text-foreground">
+            <Button
+              variant="ghost"
+              className="text-2xl font-bold flex items-center text-foreground p-0 h-auto hover:bg-transparent hover:text-primary transition-colors duration-200"
+              onClick={() => {
+                setLocation("/");
+                onClose();
+              }}
+            >
               <BookOpen className="mr-3 text-primary" size={24} />
               EBS 연계
-            </h1>
+            </Button>
             <Button
               variant="ghost"
               size="icon"
