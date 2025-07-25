@@ -179,34 +179,88 @@ export const getAllMemos = async (): Promise<FirestoreMemo[]> => {
   return allMemos.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 };
 
-// Subscribe to all memos for real-time dashboard updates
-export const subscribeAllMemos = (callback: (memos: FirestoreMemo[]) => void) => {
-  // This is a simplified approach - in a production app, you might want to use 
-  // Firestore's collection group queries for better performance
+// Extended memo type with path information
+export interface FirestoreMemoWithPath extends FirestoreMemo {
+  _folderId: string;
+  _documentId: string;
+  _documentName: string;
+  _folderName: string;
+}
+
+// Subscribe to all memos with path information for real-time dashboard updates
+export const subscribeAllMemosWithPath = (callback: (memos: FirestoreMemoWithPath[]) => void) => {
   let unsubscribeFunctions: (() => void)[] = [];
+  const allMemos: FirestoreMemoWithPath[] = [];
   
-  const updateAllMemos = async () => {
-    try {
-      const allMemos = await getAllMemos();
-      callback(allMemos);
-    } catch (error) {
-      console.error("Error fetching all memos:", error);
-      callback([]);
+  const unsubscribeFolders = subscribeFolders(async (folders) => {
+    // Clear existing subscriptions
+    unsubscribeFunctions.forEach(fn => fn());
+    unsubscribeFunctions = [];
+    allMemos.length = 0;
+    
+    let totalDocuments = 0;
+    let loadedDocuments = 0;
+    
+    // Count total documents across all folders
+    for (const folder of folders) {
+      const documentsSnapshot = await getDocs(documentsCollection(folder.id));
+      totalDocuments += documentsSnapshot.size;
     }
-  };
-  
-  // Initial load
-  updateAllMemos();
-  
-  // Set up real-time subscription to folders
-  const unsubscribeFolders = subscribeFolders(() => {
-    updateAllMemos();
+    
+    if (totalDocuments === 0) {
+      callback([]);
+      return;
+    }
+    
+    // Subscribe to all documents and their memos
+    for (const folder of folders) {
+      const documentsSnapshot = await getDocs(documentsCollection(folder.id));
+      
+      documentsSnapshot.forEach((documentDoc) => {
+        const documentData = documentDoc.data();
+        const documentId = documentDoc.id;
+        
+        const unsubscribe = subscribeMemos(folder.id, documentId, (memos) => {
+          // Remove existing memos from this document
+          const filteredMemos = allMemos.filter(memo => 
+            !(memo._folderId === folder.id && memo._documentId === documentId)
+          );
+          
+          // Add new memos with path metadata
+          const memosWithPath: FirestoreMemoWithPath[] = memos.map(memo => ({
+            ...memo,
+            _folderId: folder.id,
+            _documentId: documentId,
+            _documentName: documentData.name || "알 수 없음",
+            _folderName: folder.name
+          }));
+          
+          allMemos.splice(0, allMemos.length, ...filteredMemos, ...memosWithPath);
+          loadedDocuments++;
+          
+          if (loadedDocuments === totalDocuments) {
+            callback([...allMemos]);
+          }
+        });
+        
+        unsubscribeFunctions.push(unsubscribe);
+      });
+    }
   });
   
   return () => {
     unsubscribeFolders();
     unsubscribeFunctions.forEach(fn => fn());
   };
+};
+
+// Legacy function for compatibility
+export const subscribeAllMemos = (callback: (memos: FirestoreMemo[]) => void) => {
+  return subscribeAllMemosWithPath((memosWithPath) => {
+    // Strip path information for backward compatibility
+    const memos: FirestoreMemo[] = memosWithPath.map(({ _folderId, _documentId, _documentName, _folderName, ...memo }) => memo);
+    callback(memos);
+  });
 };
 
 // Create sample data for testing dashboard statistics

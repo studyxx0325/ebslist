@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { FileText, Menu } from "lucide-react";
 import { MemoFormToggle } from "@/components/memo-form-toggle";
@@ -20,12 +20,46 @@ export default function MemoPage({ folderId, documentId }: MemoPageProps) {
   const { folders } = useFolders();
   const { documents } = useDocuments(folderId);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [highlightedMemoId, setHighlightedMemoId] = useState<string | null>(null);
   const isMobile = useIsMobile();
+  const memoRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Get folder and document names
   const folder = folders.find(f => f.id === folderId);
   const document = documents.find(d => d.id === documentId);
   const pageTitle = folder && document ? `${folder.name} - ${document.name}` : "문서";
+
+  // Check for highlight parameter in URL
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const highlightId = urlParams.get('highlight');
+    
+    if (highlightId && memos.length > 0) {
+      const memo = memos.find(m => m.id === highlightId);
+      if (memo) {
+        setHighlightedMemoId(highlightId);
+        
+        // Scroll to memo after a short delay to ensure rendering
+        setTimeout(() => {
+          const element = memoRefs.current[highlightId];
+          if (element) {
+            element.scrollIntoView({ 
+              behavior: 'smooth', 
+              block: 'center' 
+            });
+          }
+        }, 300);
+
+        // Remove highlight after animation
+        setTimeout(() => {
+          setHighlightedMemoId(null);
+          // Clean URL without reloading
+          const newUrl = window.location.pathname;
+          window.history.replaceState({}, '', newUrl);
+        }, 1000);
+      }
+    }
+  }, [memos]);
 
   const handleMemoCreated = () => {
     setRefreshKey(prev => prev + 1);
@@ -120,14 +154,27 @@ export default function MemoPage({ folderId, documentId }: MemoPageProps) {
               [...memos]
                 .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
                 .map((memo, index) => (
-                  <MemoCardEditable
+                  <div
                     key={`${memo.id}-${index}`}
-                    memo={memo}
-                    folderId={folderId}
-                    documentId={documentId}
-                    onMemoUpdated={handleMemoUpdated}
-                    onMemoDeleted={handleMemoDeleted}
-                  />
+                    ref={(el) => (memoRefs.current[memo.id] = el)}
+                    className={`transition-all duration-800 ${
+                      highlightedMemoId === memo.id 
+                        ? 'animate-pulse shadow-lg shadow-primary/50 border-2 border-primary/30 rounded-lg p-2' 
+                        : ''
+                    }`}
+                    style={highlightedMemoId === memo.id ? {
+                      boxShadow: '0 0 8px rgba(168, 85, 247, 0.6)',
+                      animation: 'glow 0.8s ease-in-out'
+                    } : {}}
+                  >
+                    <MemoCardEditable
+                      memo={memo}
+                      folderId={folderId}
+                      documentId={documentId}
+                      onMemoUpdated={handleMemoUpdated}
+                      onMemoDeleted={handleMemoDeleted}
+                    />
+                  </div>
                 ))
             )}
           </div>

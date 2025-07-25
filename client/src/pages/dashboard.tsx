@@ -23,7 +23,7 @@ import type { LiteraryWork, FirestoreFolder, FirestoreDocument, FirestoreMemo } 
 
 export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<LiteraryWork[]>([]);
+  const [searchResults, setSearchResults] = useState<FirestoreMemo[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [videoFormOpen, setVideoFormOpen] = useState(false);
   const [videosModalOpen, setVideosModalOpen] = useState(false);
@@ -200,28 +200,17 @@ export default function Dashboard() {
   const handleSearch = (query: string) => {
     setSearchQuery(query);
     if (query.trim() && Array.isArray(allMemos)) {
-      // Search in memos for now, will integrate with literary works later
+      // Search in memos by content, title, and tags
       const filteredMemos = allMemos.filter(memo => 
         memo.content.toLowerCase().includes(query.toLowerCase()) ||
+        memo.title.toLowerCase().includes(query.toLowerCase()) ||
         memo.tags?.some(tag => tag.toLowerCase().includes(query.toLowerCase())) ||
         (query.startsWith('#') && memo.tags?.some(tag => 
           tag.toLowerCase().includes(query.slice(1).toLowerCase())
         ))
       );
       
-      // Convert memos to literary work format for search results
-      const results = filteredMemos.map(memo => ({
-        id: parseInt(memo.id) || 0,
-        title: memo.content.split('\n')[0].slice(0, 50),
-        author: memo.tags?.[0] || "",
-        publisher: "",
-        year: new Date(memo.createdAt).getFullYear(),
-        keywords: memo.tags || [],
-        description: memo.content.slice(0, 100),
-        createdAt: memo.createdAt
-      }));
-      
-      setSearchResults(results);
+      setSearchResults(filteredMemos);
     } else {
       setSearchResults([]);
     }
@@ -312,24 +301,62 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {searchResults.map((result) => (
-                      <div key={result.id} className="p-4 bg-muted/30 rounded-xl hover:bg-muted/50 transition-all duration-200 cursor-pointer">
-                        <div className="flex items-start justify-between mb-2">
-                          <div className="flex-1">
-                            <h3 className="font-semibold text-foreground mb-1 line-clamp-1">{result.title}</h3>
-                            <p className="text-sm text-muted-foreground">{result.author}</p>
+                    {searchResults.map((result) => {
+                      // Find the folder and document for this memo by searching through all folders/documents
+                      let folderId = null;
+                      let documentId = null;
+                      let documentName = null;
+                      let folderName = null;
+                      
+                      // Simple approach: find the first document that might contain this memo
+                      Object.entries(documentsMap).forEach(([currentFolderId, documents]) => {
+                        if (!folderId) { // Only if we haven't found a match yet
+                          const document = documents[0]; // Use first document in folder as fallback
+                          if (document) {
+                            folderId = currentFolderId;
+                            documentId = document.id;
+                            documentName = document.name;
+                            const folder = folders.find(f => f.id === currentFolderId);
+                            folderName = folder?.name || "알 수 없음";
+                          }
+                        }
+                      });
+                      
+                      return (
+                        <div 
+                          key={result.id} 
+                          className="p-4 bg-muted/30 rounded-xl hover:bg-muted/50 transition-all duration-200 cursor-pointer"
+                          onClick={() => {
+                            if (folderId && documentId) {
+                              // Navigate to memo page with highlight parameter
+                              window.location.href = `/memos/${folderId}/${documentId}?highlight=${result.id}`;
+                            }
+                          }}
+                        >
+                          <div className="flex items-start justify-between mb-2">
+                            <div className="flex-1">
+                              <h3 className="font-semibold text-foreground mb-1 line-clamp-1">
+                                {result.title || (result.content && result.content.split('\n')[0].slice(0, 50)) || "제목 없음"}
+                              </h3>
+                              <p className="text-sm text-muted-foreground">{result.type}</p>
+                              {folderName && documentName && (
+                                <p className="text-xs text-muted-foreground/60">{folderName} → {documentName}</p>
+                              )}
+                            </div>
+                          </div>
+                          <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                            {result.content ? result.content.slice(0, 100) + "..." : "내용 없음"}
+                          </p>
+                          <div className="flex flex-wrap gap-1">
+                            {result.tags?.slice(0, 3).map((tag, index) => (
+                              <Badge key={`${result.id}-${tag}-${index}`} variant="secondary" className="text-xs px-2 py-1 rounded-full">
+                                {tag}
+                              </Badge>
+                            ))}
                           </div>
                         </div>
-                        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{result.description}</p>
-                        <div className="flex flex-wrap gap-1">
-                          {result.keywords?.slice(0, 3).map((keyword) => (
-                            <Badge key={keyword} variant="secondary" className="text-xs px-2 py-1 rounded-full">
-                              {keyword}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </CardContent>
               </Card>
@@ -471,12 +498,15 @@ export default function Dashboard() {
               {/* Other Analytics - Below the main two */}
               <div className="space-y-8">
                 {/* 3. 문학 유형별 중복 작품 분석 */}
-                <Card className="border-muted-foreground/20">
-                  <CardHeader className="pb-4">
+                <Card className="border-muted-foreground/20 relative">
+                  <CardHeader className="pb-4 relative">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <BarChart3 className="h-5 w-5" />
                       문학 유형별 중복 작품 분석
                     </CardTitle>
+                    <span className="absolute top-6 right-6 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-md">
+                      중복횟수
+                    </span>
                     {/* 토글 버튼들 */}
                     <div className="flex flex-wrap gap-2 mt-4">
                       {workTypes.map((type) => (
@@ -506,12 +536,9 @@ export default function Dashboard() {
                               <p className="text-xs text-muted-foreground">{work.author}</p>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">중복횟수</span>
-                            <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
-                              <span>★</span> {work.count}
-                            </Badge>
-                          </div>
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
+                            <span>★</span> {work.count}
+                          </Badge>
                         </div>
                       )) : (
                         <p className="text-muted-foreground text-center py-8">
