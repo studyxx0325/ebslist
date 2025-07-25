@@ -101,18 +101,29 @@ The application uses four main entities:
 
 ## Recent Changes (January 2025)
 
+### Firebase/Firestore Integration (Latest)
+- **Firebase SDK Integration**: Installed Firebase SDK and configured Firestore with provided firebaseConfig
+- **Firestore Data Structure**: Implemented hierarchical structure: folders > documents > memos with real-time subscriptions
+- **Real-time Data Sync**: Added onSnapshot subscriptions for live updates across all components
+- **Firestore Services**: Created comprehensive service layer with CRUD operations for folders, documents, and memos
+- **Firebase Types**: Added TypeScript interfaces for FirestoreFolder, FirestoreDocument, and FirestoreMemo
+- **Memo Schema**: Implemented full memo structure with content, tags, type, images, links, and timestamps
+
 ### UI Structure Improvements
 - **ChatGPT-style Toggle Button**: Implemented prominent toggle button (☰) in top-left corner with proper sizing and hover effects
 - **Sliding Sidebar Animation**: Enhanced sidebar with smooth spring animations and full-screen mobile overlay
 - **Twitter-style Memo Form**: Complete redesign of memo composition interface with profile icon, action buttons, and "게시하기" button
+- **Firebase Sidebar**: Created SidebarFirestore component with real-time folder/document management
+- **Memo Page**: Added dedicated memo viewing/editing page with routing support
 - **Dynamic Dashboard**: Replaced all dummy data with real-time statistics from actual folder/memo structure
 - **Welcome State**: Added informative welcome message when no data exists, guiding users to create content
 
 ### Technical Updates
-- Removed all hardcoded dummy data from dashboard analytics
-- Implemented proper array safety checks to prevent runtime errors
+- Replaced in-memory storage with Firebase Firestore for production-ready data persistence
+- Implemented custom React hooks (useFolders, useDocuments, useMemos, useAllMemos) for Firestore data
+- Added comprehensive error handling and loading states for all Firestore operations
 - Enhanced mobile responsiveness with ChatGPT-style sidebar behavior
-- Added character counter and image upload preview in memo form
 - Integrated real folder names (이감/상상/바탕) for institutional analytics
+- Added memo form with support for content, tags, type selection, images, and links
 
 The application follows a monorepo structure with shared TypeScript definitions, making it easy to maintain type safety across the full stack while providing a rich, interactive user experience for literary work analysis and memo management.

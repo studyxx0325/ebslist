@@ -40,7 +40,8 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, o
       const result: Record<number, DocumentType[]> = {};
       for (const folder of folders) {
         const response = await fetch(`/api/folders/${folder.id}/documents`);
-        result[folder.id] = await response.json();
+        const docs = await response.json();
+        result[folder.id] = Array.isArray(docs) ? docs : [];
       }
       return result;
     },

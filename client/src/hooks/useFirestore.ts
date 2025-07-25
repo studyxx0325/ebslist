@@ -1,0 +1,127 @@
+import { useState, useEffect } from "react";
+import { 
+  subscribeFolders, 
+  subscribeDocuments, 
+  subscribeMemos, 
+  subscribeAllMemos 
+} from "@/lib/firestore";
+import type { FirestoreFolder, FirestoreDocument, FirestoreMemo } from "@shared/schema";
+
+// Hook for folders
+export const useFolders = () => {
+  const [folders, setFolders] = useState<FirestoreFolder[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = subscribeFolders((folders) => {
+      setFolders(folders);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  return { folders, loading };
+};
+
+// Hook for documents in a folder
+export const useDocuments = (folderId: string | null) => {
+  const [documents, setDocuments] = useState<FirestoreDocument[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!folderId) {
+      setDocuments([]);
+      setLoading(false);
+      return;
+    }
+
+    const unsubscribe = subscribeDocuments(folderId, (documents) => {
+      setDocuments(documents);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, [folderId]);
+
+  return { documents, loading };
+};
+
+// Hook for memos in a document
+export const useMemos = (folderId: string | null, documentId: string | null) => {
+  const [memos, setMemos] = useState<FirestoreMemo[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!folderId || !documentId) {
+      setMemos([]);
+      setLoading(false);
+      return;
+    }
+
+    const unsubscribe = subscribeMemos(folderId, documentId, (memos) => {
+      setMemos(memos);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, [folderId, documentId]);
+
+  return { memos, loading };
+};
+
+// Hook for all memos (for dashboard analytics)
+export const useAllMemos = () => {
+  const [memos, setMemos] = useState<FirestoreMemo[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = subscribeAllMemos((memos) => {
+      setMemos(memos);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  return { memos, loading };
+};
+
+// Hook for documents across all folders (for sidebar)
+export const useAllDocuments = () => {
+  const { folders } = useFolders();
+  const [documentsMap, setDocumentsMap] = useState<Record<string, FirestoreDocument[]>>({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (folders.length === 0) {
+      setDocumentsMap({});
+      setLoading(false);
+      return;
+    }
+
+    const unsubscribeFunctions: (() => void)[] = [];
+    const newDocumentsMap: Record<string, FirestoreDocument[]> = {};
+
+    let loadedFolders = 0;
+
+    folders.forEach((folder) => {
+      const unsubscribe = subscribeDocuments(folder.id, (documents) => {
+        newDocumentsMap[folder.id] = documents;
+        loadedFolders++;
+        
+        if (loadedFolders === folders.length) {
+          setDocumentsMap({ ...newDocumentsMap });
+          setLoading(false);
+        }
+      });
+      unsubscribeFunctions.push(unsubscribe);
+    });
+
+    return () => {
+      unsubscribeFunctions.forEach(fn => fn());
+    };
+  }, [folders]);
+
+  return { documentsMap, loading };
+};

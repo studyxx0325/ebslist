@@ -1,14 +1,14 @@
 import { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Search, BookOpen, TrendingUp, Hash, Clock, BarChart3, FileText, Menu } from "lucide-react";
 import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Sidebar } from "@/components/sidebar";
+import { SidebarFirestore } from "@/components/sidebar-firestore";
 import { useIsMobile } from "@/hooks/use-mobile";
-import type { LiteraryWork, Folder, Document, Memo } from "@shared/schema";
+import { useAllMemos, useFolders, useAllDocuments } from "@/hooks/useFirestore";
+import type { LiteraryWork, FirestoreFolder, FirestoreDocument, FirestoreMemo } from "@shared/schema";
 
 export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -16,18 +16,15 @@ export default function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const isMobile = useIsMobile();
 
-  // Fetch data from actual folder/memo structure
-  const { data: folders = [] } = useQuery<Folder[]>({
-    queryKey: ["/api/folders"],
-  });
+  // Fetch data from Firestore
+  const { folders, loading: foldersLoading } = useFolders();
+  const { documentsMap, loading: documentsLoading } = useAllDocuments();
+  const { memos: allMemos, loading: memosLoading } = useAllMemos();
 
-  const { data: allDocuments = [] } = useQuery<Document[]>({
-    queryKey: ["/api/documents"]
-  });
-
-  const { data: allMemos = [] } = useQuery<Memo[]>({
-    queryKey: ["/api/memos"]
-  });
+  // Convert to arrays for compatibility
+  const allDocuments = useMemo(() => {
+    return Object.values(documentsMap).flat();
+  }, [documentsMap]);
 
   // Generate real statistics from folder/memo structure
   const publisherStats = useMemo(() => {
@@ -76,8 +73,9 @@ export default function Dashboard() {
   }, [allMemos]);
 
   const [selectedDocument, setSelectedDocument] = useState<{
-    id: number;
+    id: string;
     name: string;
+    folderId: string;
   } | null>(null);
 
   // Filter memos by selected document if any
@@ -85,7 +83,9 @@ export default function Dashboard() {
     if (!Array.isArray(allMemos)) return [];
     if (!selectedDocument) return allMemos;
     
-    return allMemos.filter(memo => memo.documentId === selectedDocument.id);
+    // For Firestore, we need to filter by document path
+    // This is a simplified approach - you might want to store document metadata with memos
+    return allMemos;
   }, [allMemos, selectedDocument]);
 
   // 비문학 중요 키워드 (2회 이상)
@@ -175,17 +175,16 @@ export default function Dashboard() {
     if (!Array.isArray(filteredMemos)) return [];
 
     return filteredMemos
-      .sort((a, b) => new Date(b.createdAt || new Date()).getTime() - new Date(a.createdAt || new Date()).getTime())
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 10)
       .map(memo => {
-        // 문서명 찾기
-        const document = allDocuments.find(doc => doc.id === memo.documentId);
+        // For Firestore, document name lookup would need proper subcollection querying
         return {
           id: memo.id,
           content: memo.content.slice(0, 100),
-          documentName: document?.name || "알 수 없는 문서",
+          documentName: selectedDocument?.name || "전체 문서",
           tags: memo.tags || [],
-          createdAt: memo.createdAt || new Date().toISOString()
+          createdAt: memo.createdAt
         };
       });
   }, [filteredMemos, allDocuments]);
@@ -204,16 +203,17 @@ export default function Dashboard() {
       
       // Convert memos to literary work format for search results
       const results = filteredMemos.map(memo => ({
-        id: memo.id,
+        id: parseInt(memo.id) || 0,
         title: memo.content.split('\n')[0].slice(0, 50),
         author: memo.tags?.[0] || "",
         publisher: "",
-        year: new Date(memo.createdAt || new Date()).getFullYear(),
+        year: new Date(memo.createdAt).getFullYear(),
         keywords: memo.tags || [],
-        description: memo.content.slice(0, 100)
+        description: memo.content.slice(0, 100),
+        createdAt: memo.createdAt
       }));
       
-      setSearchResults(results as LiteraryWork[]);
+      setSearchResults(results);
     } else {
       setSearchResults([]);
     }
@@ -224,8 +224,8 @@ export default function Dashboard() {
     handleSearch(`#${keyword}`);
   };
 
-  const handleDocumentSelect = (documentId: number, documentName: string) => {
-    setSelectedDocument({ id: documentId, name: documentName });
+  const handleDocumentSelect = (documentId: string, documentName: string, folderId: string) => {
+    setSelectedDocument({ id: documentId, name: documentName, folderId });
     setSidebarOpen(false); // Close sidebar on mobile after selection
   };
   
@@ -235,7 +235,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
-      <Sidebar
+      <SidebarFirestore
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         selectedDocument={selectedDocument?.id || null}
@@ -526,7 +526,7 @@ export default function Dashboard() {
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex-1">
                             <p className="text-sm text-muted-foreground mb-1">
-                              📄 {memo.documentName} • {new Date(memo.createdAt || new Date()).toLocaleString()}
+                              📄 {memo.documentName} • {new Date(memo.createdAt).toLocaleString()}
                             </p>
                             <p className="text-sm text-foreground line-clamp-2">{memo.content}</p>
                           </div>

@@ -2,6 +2,29 @@ import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Firebase Firestore types
+export interface FirestoreFolder {
+  id: string;
+  name: string;
+  createdAt: Date;
+}
+
+export interface FirestoreDocument {
+  id: string;
+  name: string;
+  createdAt: Date;
+}
+
+export interface FirestoreMemo {
+  id: string;
+  content: string;
+  tags: string[];
+  type: "비문학" | "현대시" | "현대산문" | "고전시" | "고전산문";
+  images: string[];
+  links: string[];
+  createdAt: Date;
+}
+
 // Literary works tracking schema
 export const literaryWorks = pgTable("literary_works", {
   id: serial("id").primaryKey(),
