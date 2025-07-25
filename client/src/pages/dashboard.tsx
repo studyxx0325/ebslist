@@ -75,16 +75,46 @@ export default function Dashboard() {
       .map(([keyword]) => keyword);
   }, [allMemos]);
 
-  const topWorks = useMemo(() => {
-    if (!Array.isArray(allMemos)) {
-      return [];
-    }
+  const [selectedDocument, setSelectedDocument] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
 
-    // Extract work titles from memo content/tags
-    const workCounts = allMemos.reduce((acc, memo) => {
-      // Look for work titles in content and tags
+  // Filter memos by selected document if any
+  const filteredMemos = useMemo(() => {
+    if (!Array.isArray(allMemos)) return [];
+    if (!selectedDocument) return allMemos;
+    
+    return allMemos.filter(memo => memo.documentId === selectedDocument.id);
+  }, [allMemos, selectedDocument]);
+
+  // 비문학 중요 키워드 (2회 이상)
+  const importantKeywords = useMemo(() => {
+    if (!Array.isArray(filteredMemos)) return [];
+
+    const keywordCounts = filteredMemos.reduce((acc, memo) => {
       memo.tags?.forEach(tag => {
-        if (tag.length > 1) { // Filter out single character tags
+        if (tag.length > 1) {
+          acc[tag] = (acc[tag] || 0) + 1;
+        }
+      });
+      return acc;
+    }, {} as Record<string, number>);
+
+    return Object.entries(keywordCounts)
+      .filter(([, count]) => count >= 2) // 2회 이상만
+      .sort(([,a], [,b]) => b - a)
+      .slice(0, 10)
+      .map(([keyword, count]) => ({ keyword, count }));
+  }, [filteredMemos]);
+
+  // 문학 중요 작품 (2회 이상) - 태그에서 작품명으로 추정
+  const importantWorks = useMemo(() => {
+    if (!Array.isArray(filteredMemos)) return [];
+
+    const workCounts = filteredMemos.reduce((acc, memo) => {
+      memo.tags?.forEach(tag => {
+        if (tag.length > 2) { // 작품명은 보통 2글자 이상
           acc[tag] = (acc[tag] || 0) + 1;
         }
       });
@@ -92,31 +122,73 @@ export default function Dashboard() {
     }, {} as Record<string, number>);
 
     return Object.entries(workCounts)
+      .filter(([, count]) => count >= 2) // 2회 이상만
       .sort(([,a], [,b]) => b - a)
-      .slice(0, 5)
-      .map(([title, count]) => ({
-        title,
-        author: "", // Will be populated when user adds more structured data
-        count
-      }));
-  }, [allMemos]);
-
-  const recentWorks = useMemo(() => {
-    if (!Array.isArray(allMemos)) {
-      return [];
-    }
-
-    return allMemos
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 10)
-      .map(memo => ({
-        id: memo.id,
-        title: memo.content.split('\n')[0].slice(0, 50) + '...',
-        author: memo.tags?.[0] || "",
-        content: memo.content.slice(0, 100) + '...',
-        createdAt: memo.createdAt
+      .map(([title, count]) => ({ 
+        title, 
+        author: "작가미상", // 실제로는 메모 내용에서 추출해야 함
+        count 
       }));
-  }, [allMemos]);
+  }, [filteredMemos]);
+
+  // 작품 유형별 데이터 (토글용)
+  const [selectedWorkType, setSelectedWorkType] = useState<string>("현대시");
+  const workTypes = ["현대시", "현대산문", "고전시", "고전산문"];
+
+  const worksByType = useMemo(() => {
+    if (!Array.isArray(filteredMemos)) return [];
+    
+    // 간단한 키워드 기반 분류 (실제로는 더 정교한 분류 필요)
+    const typeKeywords = {
+      현대시: ["시", "현대시", "자유시", "서정시"],
+      현대산문: ["소설", "수필", "현대소설", "단편"],
+      고전시: ["고시", "한시", "향가", "고려가요"],
+      고전산문: ["고전소설", "전", "기", "야담"]
+    };
+
+    const worksInType = filteredMemos.filter(memo => {
+      const keywords = typeKeywords[selectedWorkType as keyof typeof typeKeywords] || [];
+      return memo.tags?.some(tag => 
+        keywords.some(keyword => tag.includes(keyword))
+      ) || memo.content.toLowerCase().includes(selectedWorkType);
+    });
+
+    const workCounts = worksInType.reduce((acc, memo) => {
+      memo.tags?.forEach(tag => {
+        if (tag.length > 2) {
+          acc[tag] = (acc[tag] || 0) + 1;
+        }
+      });
+      return acc;
+    }, {} as Record<string, number>);
+
+    return Object.entries(workCounts)
+      .filter(([, count]) => count >= 2)
+      .sort(([,a], [,b]) => b - a)
+      .slice(0, 10)
+      .map(([title, count]) => ({ title, author: "작가미상", count }));
+  }, [filteredMemos, selectedWorkType]);
+
+  // 최근 메모 기록 (10개)
+  const recentMemos = useMemo(() => {
+    if (!Array.isArray(filteredMemos)) return [];
+
+    return filteredMemos
+      .sort((a, b) => new Date(b.createdAt || new Date()).getTime() - new Date(a.createdAt || new Date()).getTime())
+      .slice(0, 10)
+      .map(memo => {
+        // 문서명 찾기
+        const document = allDocuments.find(doc => doc.id === memo.documentId);
+        return {
+          id: memo.id,
+          content: memo.content.slice(0, 100),
+          documentName: document?.name || "알 수 없는 문서",
+          tags: memo.tags || [],
+          createdAt: memo.createdAt || new Date().toISOString()
+        };
+      });
+  }, [filteredMemos, allDocuments]);
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
@@ -136,7 +208,7 @@ export default function Dashboard() {
         title: memo.content.split('\n')[0].slice(0, 50),
         author: memo.tags?.[0] || "",
         publisher: "",
-        year: new Date(memo.createdAt).getFullYear(),
+        year: new Date(memo.createdAt || new Date()).getFullYear(),
         keywords: memo.tags || [],
         description: memo.content.slice(0, 100)
       }));
@@ -152,14 +224,21 @@ export default function Dashboard() {
     handleSearch(`#${keyword}`);
   };
 
-  const handleDocumentSelect = () => {};
-  const handleDocumentDeleted = () => {};
+  const handleDocumentSelect = (documentId: number, documentName: string) => {
+    setSelectedDocument({ id: documentId, name: documentName });
+    setSidebarOpen(false); // Close sidebar on mobile after selection
+  };
+  
+  const handleDocumentDeleted = () => {
+    setSelectedDocument(null);
+  };
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        selectedDocument={selectedDocument?.id || null}
         onDocumentSelect={handleDocumentSelect}
         onDocumentDeleted={handleDocumentDeleted}
       />
@@ -188,6 +267,20 @@ export default function Dashboard() {
         {/* Main Content */}
         <div className="flex-1 overflow-auto p-6">
           <div className="max-w-7xl mx-auto space-y-8">
+            {/* Selected Document Info */}
+            {selectedDocument && (
+              <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                    <BookOpen className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground">선택된 문서: {selectedDocument.name}</h3>
+                    <p className="text-sm text-muted-foreground">이 문서의 메모를 분석한 통계를 확인할 수 있습니다</p>
+                  </div>
+                </div>
+              </div>
+            )}
             {/* Search Section */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
@@ -234,23 +327,8 @@ export default function Dashboard() {
               </Card>
             )}
 
-            {/* Welcome Message or Dashboard Stats */}
-            {(Array.isArray(allMemos) && allMemos.length === 0) ? (
-              <div className="text-center py-16">
-                <div className="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center">
-                  <BookOpen className="w-16 h-16 text-primary" />
-                </div>
-                <h2 className="text-2xl font-bold text-foreground mb-4">문학작품 분석을 시작해보세요!</h2>
-                <p className="text-muted-foreground text-lg max-w-md mx-auto leading-relaxed">
-                  사이드바에서 폴더를 만들고 문서를 추가한 후 메모를 작성하면<br />
-                  여기에 실시간 통계가 표시됩니다.
-                </p>
-                <div className="mt-8 text-sm text-muted-foreground">
-                  <p>💡 추천: 이감, 상상, 바탕 폴더를 만들어 기관별로 분류해보세요</p>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {/* Dashboard Stats - Always Show Layout */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
               {/* Total Works */}
               <Card className="border-muted-foreground/20">
                 <CardContent className="p-6">
@@ -302,24 +380,57 @@ export default function Dashboard() {
                   </div>
                 </CardContent>
               </Card>
-              </div>
-            )}
+            </div>
 
             {/* Analytics Charts */}
-            {Array.isArray(allMemos) && allMemos.length > 0 && (
+            <div className="space-y-8">
               <div className="space-y-8">
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              {/* Top Works */}
+              {/* 1. 비문학 중요 키워드 TOP 10 */}
               <Card className="border-muted-foreground/20">
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5" />
-                    가장 자주 등장한 키워드 TOP 5
+                    <Hash className="h-5 w-5" />
+                    비문학 중요 키워드 TOP 10
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {topWorks.length > 0 ? topWorks.map((work, index) => (
+                    {importantKeywords.length > 0 ? importantKeywords.map((item, index) => (
+                      <div key={item.keyword} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                            {index + 1}
+                          </div>
+                          <span className="font-medium text-foreground">{item.keyword}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground">중복횟수</span>
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
+                            <span>★</span> {item.count}
+                          </Badge>
+                        </div>
+                      </div>
+                    )) : (
+                      <p className="text-muted-foreground text-center py-8">
+                        작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
+                        메모에 태그를 2회 이상 추가하면 중요 키워드가 나타납니다.
+                      </p>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* 2. 문학 중요 작품 TOP 10 */}
+              <Card className="border-muted-foreground/20">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <BookOpen className="h-5 w-5" />
+                    문학 중요 작품 TOP 10
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {importantWorks.length > 0 ? importantWorks.map((work, index) => (
                       <div key={work.title} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
                         <div className="flex items-center gap-3">
                           <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
@@ -327,116 +438,123 @@ export default function Dashboard() {
                           </div>
                           <div>
                             <p className="font-medium text-foreground">{work.title}</p>
-                            {work.author && <p className="text-xs text-muted-foreground">{work.author}</p>}
+                            <p className="text-xs text-muted-foreground">{work.author}</p>
                           </div>
                         </div>
-                        <Badge variant="outline" className="bg-primary/10 text-primary font-semibold">
-                          {work.count}회
-                        </Badge>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground">중복횟수</span>
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
+                            <span>★</span> {work.count}
+                          </Badge>
+                        </div>
                       </div>
                     )) : (
                       <p className="text-muted-foreground text-center py-8">
-                        메모에 태그를 추가하면 통계가 표시됩니다
+                        작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
+                        작품명을 태그로 2회 이상 추가하면 중요 작품이 나타납니다.
                       </p>
                     )}
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Publisher Stats */}
+              {/* 3. 작품 유형별 중복 작품 분석 */}
               <Card className="border-muted-foreground/20">
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <BarChart3 className="h-5 w-5" />
-                    기관별 메모 수
+                    작품 유형별 중복 작품 분석
                   </CardTitle>
+                  {/* 토글 버튼들 */}
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {workTypes.map((type) => (
+                      <Button
+                        key={type}
+                        variant={selectedWorkType === type ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setSelectedWorkType(type)}
+                        className="rounded-full px-4 py-2 text-sm"
+                      >
+                        {type}
+                      </Button>
+                    ))}
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {publisherStats.length > 0 ? publisherStats.map((stat) => (
-                      <div key={stat.name} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                    <h4 className="font-medium text-foreground mb-3">{selectedWorkType} 분야</h4>
+                    {worksByType.length > 0 ? worksByType.map((work, index) => (
+                      <div key={work.title} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
                         <div className="flex items-center gap-3">
-                          <div className={`w-4 h-4 rounded-full ${stat.color}`}></div>
-                          <span className="font-medium text-foreground">{stat.name}</span>
+                          <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                            {index + 1}
+                          </div>
+                          <div>
+                            <p className="font-medium text-foreground">{work.title}</p>
+                            <p className="text-xs text-muted-foreground">{work.author}</p>
+                          </div>
                         </div>
-                        <Badge variant="outline" className="bg-primary/10 text-primary font-semibold">
-                          {stat.count}개
-                        </Badge>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground">중복횟수</span>
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
+                            <span>★</span> {work.count}
+                          </Badge>
+                        </div>
                       </div>
                     )) : (
                       <p className="text-muted-foreground text-center py-8">
-                        폴더를 만들고 메모를 추가하면 통계가 표시됩니다
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Keywords and Recent Works */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              {/* Top Keywords */}
-              <Card className="border-muted-foreground/20">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Hash className="h-5 w-5" />
-                    가장 많이 쓰인 키워드 TOP 10
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {topKeywords.length > 0 ? topKeywords.map((keyword) => (
-                      <Badge 
-                        key={keyword} 
-                        variant="secondary" 
-                        className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors px-3 py-2 text-sm rounded-full"
-                        onClick={() => handleKeywordClick(keyword)}
-                      >
-                        #{keyword}
-                      </Badge>
-                    )) : (
-                      <p className="text-muted-foreground text-center py-8 w-full">
-                        메모에 태그를 추가하면 키워드 통계가 표시됩니다
+                        {selectedWorkType} 분야의 작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
+                        해당 유형의 작품을 태그로 2회 이상 추가해보세요.
                       </p>
                     )}
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Recent Works */}
+              {/* 4. 최근 메모 추가 기록 */}
               <Card className="border-muted-foreground/20">
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Clock className="h-5 w-5" />
-                    최근 추가된 메모 10개
+                    최근 메모 추가 기록
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {recentWorks.length > 0 ? recentWorks.map((work) => (
-                      <div key={work.id} className="p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-all duration-200 cursor-pointer">
+                    {recentMemos.length > 0 ? recentMemos.map((memo) => (
+                      <div key={memo.id} className="p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-all duration-200">
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex-1">
-                            <h3 className="font-medium text-foreground mb-1 line-clamp-1">{work.title}</h3>
-                            {work.author && <p className="text-sm text-muted-foreground">{work.author}</p>}
+                            <p className="text-sm text-muted-foreground mb-1">
+                              📄 {memo.documentName} • {new Date(memo.createdAt || new Date()).toLocaleString()}
+                            </p>
+                            <p className="text-sm text-foreground line-clamp-2">{memo.content}</p>
                           </div>
-                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
-                            {new Date(work.createdAt).toLocaleDateString()}
-                          </span>
                         </div>
-                        <p className="text-sm text-muted-foreground line-clamp-2">{work.content}</p>
+                        {memo.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {memo.tags.slice(0, 3).map((tag) => (
+                              <Badge key={tag} variant="secondary" className="text-xs px-2 py-1">
+                                #{tag}
+                              </Badge>
+                            ))}
+                            {memo.tags.length > 3 && (
+                              <span className="text-xs text-muted-foreground">+{memo.tags.length - 3}개 더</span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )) : (
                       <p className="text-muted-foreground text-center py-8">
-                        메모를 추가하면 최근 활동이 표시됩니다
+                        메모를 추가하면 최근 활동 기록이 표시됩니다.<br />
+                        문서를 선택하고 메모를 작성해보세요.
                       </p>
                     )}
                   </div>
                 </CardContent>
               </Card>
-                </div>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
