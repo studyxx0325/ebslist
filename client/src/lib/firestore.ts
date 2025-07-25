@@ -132,6 +132,7 @@ export const subscribeMemos = (
         content: data.content,
         tags: data.tags || [],
         type: data.type || "비문학",
+        author: data.author || undefined, // 작가 정보 추가
         images: data.images || [],
         links: data.links || [],
         createdAt: data.createdAt?.toDate() || new Date(),
@@ -168,6 +169,7 @@ export const getAllMemos = async (): Promise<FirestoreMemo[]> => {
           content: data.content,
           tags: data.tags || [],
           type: data.type || "비문학",
+          author: data.author || undefined, // 작가 정보 추가
           images: data.images || [],
           links: data.links || [],
           createdAt: data.createdAt?.toDate() || new Date(),

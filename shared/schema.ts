@@ -21,6 +21,7 @@ export interface FirestoreMemo {
   content: string;
   tags: string[];
   type: "비문학" | "현대시" | "현대산문" | "고전시" | "고전산문";
+  author?: string; // 문학 작품인 경우 작가명
   images: string[];
   links: string[];
   createdAt: Date;

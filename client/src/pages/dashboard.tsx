@@ -127,24 +127,29 @@ export default function Dashboard() {
       memo.type && literaryTypes.includes(memo.type)
     );
 
-    const workCounts = literaryMemos.reduce((acc, memo) => {
-      memo.tags?.forEach(tag => {
-        if (tag.length > 2) { // 작품명은 보통 2글자 이상
-          acc[tag] = (acc[tag] || 0) + 1;
+    // 작품별 집계 (제목 기준, 실제 작가 정보 사용)
+    const workMap = new Map<string, { title: string; author: string; count: number }>();
+    
+    literaryMemos.forEach(memo => {
+      const title = memo.title || "제목 없음";
+      const author = memo.author || "작가미상"; // 실제 입력된 작가 정보 사용
+      
+      if (workMap.has(title)) {
+        const existing = workMap.get(title)!;
+        existing.count += 1;
+        // 작가 정보가 있는 것으로 업데이트 (우선순위)
+        if (author !== "작가미상" && existing.author === "작가미상") {
+          existing.author = author;
         }
-      });
-      return acc;
-    }, {} as Record<string, number>);
+      } else {
+        workMap.set(title, { title, author, count: 1 });
+      }
+    });
 
-    return Object.entries(workCounts)
-      .filter(([, count]) => count >= 1) // 1회 이상으로 완화
-      .sort(([,a], [,b]) => b - a)
-      .slice(0, 10)
-      .map(([title, count]) => ({ 
-        title, 
-        author: "작가미상", // 실제로는 메모 내용에서 추출해야 함
-        count 
-      }));
+    return Array.from(workMap.values())
+      .filter(work => work.count >= 1)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
   }, [filteredMemos]);
 
   // 작품 유형별 데이터 (토글용)
@@ -175,20 +180,29 @@ export default function Dashboard() {
       ) || memo.content.toLowerCase().includes(selectedWorkType);
     });
 
-    const workCounts = worksInType.reduce((acc, memo) => {
-      memo.tags?.forEach(tag => {
-        if (tag.length > 2) {
-          acc[tag] = (acc[tag] || 0) + 1;
+    // 유형별 작품 집계 (실제 작가 정보 사용)
+    const workMap = new Map<string, { title: string; author: string; count: number }>();
+    
+    worksInType.forEach(memo => {
+      const title = memo.title || "제목 없음";
+      const author = memo.author || "작가미상"; // 실제 입력된 작가 정보 사용
+      
+      if (workMap.has(title)) {
+        const existing = workMap.get(title)!;
+        existing.count += 1;
+        // 작가 정보가 있는 것으로 업데이트
+        if (author !== "작가미상" && existing.author === "작가미상") {
+          existing.author = author;
         }
-      });
-      return acc;
-    }, {} as Record<string, number>);
+      } else {
+        workMap.set(title, { title, author, count: 1 });
+      }
+    });
 
-    return Object.entries(workCounts)
-      .filter(([, count]) => count >= 2)
-      .sort(([,a], [,b]) => b - a)
-      .slice(0, 10)
-      .map(([title, count]) => ({ title, author: "작가미상", count }));
+    return Array.from(workMap.values())
+      .filter(work => work.count >= 2)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
   }, [filteredMemos, selectedWorkType]);
 
 
@@ -408,14 +422,11 @@ export default function Dashboard() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* 1. 비문학 중요 키워드 TOP 10 */}
                 <Card className="border-muted-foreground/20 relative">
-                  <CardHeader className="pb-4 relative">
+                  <CardHeader className="pb-4">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <Hash className="h-5 w-5" />
                       비문학 중요 키워드 TOP 10
                     </CardTitle>
-                    <span className="absolute top-6 right-6 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-md">
-                      중복횟수
-                    </span>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
@@ -427,8 +438,8 @@ export default function Dashboard() {
                             </div>
                             <span className="font-medium text-foreground">{item.keyword}</span>
                           </div>
-                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
-                            <span>★</span> {item.count}
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-0.5">
+                            <span>★</span>{item.count}
                           </Badge>
                         </div>
                       )) : (
@@ -443,14 +454,11 @@ export default function Dashboard() {
 
                 {/* 2. 문학 중요 작품 TOP 10 */}
                 <Card className="border-muted-foreground/20 relative">
-                  <CardHeader className="pb-4 relative">
+                  <CardHeader className="pb-4">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <BookOpen className="h-5 w-5" />
                       문학 중요 작품 TOP 10
                     </CardTitle>
-                    <span className="absolute top-6 right-6 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-md">
-                      중복횟수
-                    </span>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
@@ -465,8 +473,8 @@ export default function Dashboard() {
                               <p className="text-xs text-muted-foreground">{work.author}</p>
                             </div>
                           </div>
-                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
-                            <span>★</span> {work.count}
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-0.5">
+                            <span>★</span>{work.count}
                           </Badge>
                         </div>
                       )) : (
@@ -484,14 +492,11 @@ export default function Dashboard() {
               <div className="space-y-8">
                 {/* 3. 문학 유형별 중복 작품 분석 */}
                 <Card className="border-muted-foreground/20 relative">
-                  <CardHeader className="pb-4 relative">
+                  <CardHeader className="pb-4">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <BarChart3 className="h-5 w-5" />
                       문학 유형별 중복 작품 분석
                     </CardTitle>
-                    <span className="absolute top-6 right-6 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-md">
-                      중복횟수
-                    </span>
                     {/* 토글 버튼들 */}
                     <div className="flex flex-wrap gap-2 mt-4">
                       {workTypes.map((type) => (
@@ -521,8 +526,8 @@ export default function Dashboard() {
                               <p className="text-xs text-muted-foreground">{work.author}</p>
                             </div>
                           </div>
-                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
-                            <span>★</span> {work.count}
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-0.5">
+                            <span>★</span>{work.count}
                           </Badge>
                         </div>
                       )) : (

@@ -23,12 +23,16 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
   const [tags, setTags] = useState<string[]>([]);
   const [newTag, setNewTag] = useState("");
   const [type, setType] = useState<"비문학" | "현대시" | "현대산문" | "고전시" | "고전산문">("비문학");
+  const [author, setAuthor] = useState(""); // 작가명 필드 추가
   const [images, setImages] = useState<string[]>([]);
   const [newImage, setNewImage] = useState("");
   const [links, setLinks] = useState<string[]>([]);
   const [newLink, setNewLink] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+
+  // 문학 작품 여부 확인
+  const isLiteraryWork = type !== "비문학";
 
   const addTag = () => {
     if (newTag.trim() && !tags.includes(newTag.trim())) {
@@ -80,6 +84,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
         content: content.trim(),
         tags,
         type,
+        author: isLiteraryWork ? author.trim() : undefined, // 문학 작품인 경우에만 작가 정보 포함
         images,
         links,
       });
@@ -89,6 +94,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
       setContent("");
       setTags([]);
       setType("비문학");
+      setAuthor(""); // 작가 필드 초기화
       setImages([]);
       setLinks([]);
       setIsOpen(false);
@@ -150,6 +156,31 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                     className="text-base"
                   />
                 </div>
+
+                {/* Author Input - Only show for literary works */}
+                <AnimatePresence>
+                  {isLiteraryWork && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3, ease: "easeInOut" }}
+                      className="overflow-hidden"
+                    >
+                      <div>
+                        <label className="block text-sm font-medium text-foreground mb-2">
+                          작가
+                        </label>
+                        <Input
+                          placeholder="작가명을 입력하세요"
+                          value={author}
+                          onChange={(e) => setAuthor(e.target.value)}
+                          className="text-base"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 {/* Content Input */}
                 <div>

@@ -26,6 +26,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
   const [editTags, setEditTags] = useState<string[]>(memo.tags);
   const [newTag, setNewTag] = useState("");
   const [editType, setEditType] = useState<"비문학" | "현대시" | "현대산문" | "고전시" | "고전산문">(memo.type);
+  const [editAuthor, setEditAuthor] = useState(memo.author || ""); // 작가 편집 필드 추가
   const [editImages, setEditImages] = useState<string[]>(memo.images);
   const [newImage, setNewImage] = useState("");
   const [editLinks, setEditLinks] = useState<string[]>(memo.links);
@@ -34,12 +35,16 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
   const [isDeleting, setIsDeleting] = useState(false);
   const { toast } = useToast();
 
+  // 문학 작품 여부 확인
+  const isLiteraryWork = editType !== "비문학";
+
   const startEditing = () => {
     setIsEditing(true);
     setEditTitle(memo.title);
     setEditContent(memo.content);
     setEditTags([...memo.tags]);
     setEditType(memo.type);
+    setEditAuthor(memo.author || ""); // 작가 정보 초기화
     setEditImages([...memo.images]);
     setEditLinks([...memo.links]);
   };
@@ -101,6 +106,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
         content: editContent.trim(),
         tags: editTags,
         type: editType,
+        author: isLiteraryWork ? editAuthor.trim() : undefined, // 문학 작품인 경우에만 작가 정보 포함
         images: editImages,
         links: editLinks,
       });
@@ -194,6 +200,21 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
               </SelectContent>
             </Select>
           </div>
+
+          {/* Author Input - Only show for literary works */}
+          {isLiteraryWork && (
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-2">
+                작가
+              </label>
+              <Input
+                placeholder="작가명을 입력하세요"
+                value={editAuthor}
+                onChange={(e) => setEditAuthor(e.target.value)}
+                className="text-base"
+              />
+            </div>
+          )}
 
           {/* Hashtag Input */}
           <div>
