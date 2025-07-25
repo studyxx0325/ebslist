@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
-import { CreateSampleDataButton } from "./create-sample-data-button";
 import { Plus, Folder, File, ChevronRight, Moon, Sun, X, Trash2, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -206,9 +205,6 @@ export function SidebarFirestore({
 
           {/* Content */}
           <div className="flex-1 overflow-y-auto p-6">
-            {/* Create Sample Data Button */}
-            <CreateSampleDataButton />
-            
             {/* Create Folder Button */}
             <Dialog>
               <DialogTrigger asChild>
