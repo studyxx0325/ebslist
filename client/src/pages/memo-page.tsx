@@ -3,19 +3,25 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, FileText } from "lucide-react";
 import { MemoFormToggle } from "@/components/memo-form-toggle";
 import { MemoCardEditable } from "@/components/memo-card-editable";
-import { useMemos } from "@/hooks/useFirestore";
+import { useMemos, useFolders, useDocuments } from "@/hooks/useFirestore";
 import { useLocation } from "wouter";
 
 interface MemoPageProps {
   folderId: string;
   documentId: string;
-  documentName: string;
 }
 
-export default function MemoPage({ folderId, documentId, documentName }: MemoPageProps) {
+export default function MemoPage({ folderId, documentId }: MemoPageProps) {
   const [, setLocation] = useLocation();
   const { memos, loading } = useMemos(folderId, documentId);
+  const { folders } = useFolders();
+  const { documents } = useDocuments(folderId);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Get folder and document names
+  const folder = folders.find(f => f.id === folderId);
+  const document = documents.find(d => d.id === documentId);
+  const pageTitle = folder && document ? `${folder.name} - ${document.name}` : "문서";
 
   const handleMemoCreated = () => {
     setRefreshKey(prev => prev + 1);
@@ -46,7 +52,7 @@ export default function MemoPage({ folderId, documentId, documentName }: MemoPag
             <div>
               <h1 className="text-2xl font-bold text-foreground flex items-center">
                 <FileText className="w-6 h-6 mr-2 text-primary" />
-                {documentName}
+                {pageTitle}
               </h1>
             </div>
           </div>

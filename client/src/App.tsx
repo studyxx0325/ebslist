@@ -14,7 +14,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/memos/:folderId/:documentId" component={({ params }: { params: { folderId: string; documentId: string } }) => (
-        <MemoPage folderId={params.folderId} documentId={params.documentId} documentName="메모" />
+        <MemoPage folderId={params.folderId} documentId={params.documentId} />
       )} />
       <Route path="/home" component={Home} />
       <Route component={NotFound} />
