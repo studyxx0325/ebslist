@@ -117,8 +117,10 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
     }
   };
 
-  const toggleForm = () => {
-    setIsOpen(!isOpen);
+  const toggleForm = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsOpen(prev => !prev);
   };
 
   return (
@@ -126,7 +128,9 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
       {/* Toggle Button */}
       <Button
         onClick={toggleForm}
-        className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-4 rounded-lg flex items-center justify-center gap-2 text-base"
+        onTouchStart={(e) => e.stopPropagation()}
+        className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-4 rounded-lg flex items-center justify-center gap-2 text-base touch-manipulation"
+        type="button"
       >
         🟣 게시하기
         {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
@@ -225,7 +229,14 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
                       className="flex-1"
                     />
-                    <Button size="sm" onClick={addTag} disabled={!newTag.trim()}>
+                    <Button 
+                      size="sm" 
+                      onClick={(e) => { e.preventDefault(); addTag(); }} 
+                      onTouchStart={(e) => e.stopPropagation()}
+                      disabled={!newTag.trim()}
+                      type="button"
+                      className="touch-manipulation"
+                    >
                       추가
                     </Button>
                   </div>
@@ -236,8 +247,9 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                           <Hash className="w-3 h-3" />
                           {tag}
                           <X 
-                            className="w-3 h-3 cursor-pointer hover:text-destructive" 
-                            onClick={() => removeTag(tag)}
+                            className="w-3 h-3 cursor-pointer hover:text-destructive touch-manipulation" 
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); removeTag(tag); }}
+                            onTouchStart={(e) => e.stopPropagation()}
                           />
                         </Badge>
                       ))}
@@ -258,7 +270,14 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addImage())}
                       className="flex-1"
                     />
-                    <Button size="sm" onClick={addImage} disabled={!newImage.trim()}>
+                    <Button 
+                      size="sm" 
+                      onClick={(e) => { e.preventDefault(); addImage(); }} 
+                      onTouchStart={(e) => e.stopPropagation()}
+                      disabled={!newImage.trim()}
+                      type="button"
+                      className="touch-manipulation"
+                    >
                       추가
                     </Button>
                   </div>
@@ -268,8 +287,9 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                         <Badge key={image} variant="outline" className="flex items-center gap-1">
                           🖼️ 이미지
                           <X 
-                            className="w-3 h-3 cursor-pointer hover:text-destructive" 
-                            onClick={() => removeImage(image)}
+                            className="w-3 h-3 cursor-pointer hover:text-destructive touch-manipulation" 
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); removeImage(image); }}
+                            onTouchStart={(e) => e.stopPropagation()}
                           />
                         </Badge>
                       ))}
@@ -290,7 +310,14 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLink())}
                       className="flex-1"
                     />
-                    <Button size="sm" onClick={addLink} disabled={!newLink.trim()}>
+                    <Button 
+                      size="sm" 
+                      onClick={(e) => { e.preventDefault(); addLink(); }} 
+                      onTouchStart={(e) => e.stopPropagation()}
+                      disabled={!newLink.trim()}
+                      type="button"
+                      className="touch-manipulation"
+                    >
                       추가
                     </Button>
                   </div>
@@ -300,8 +327,9 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                         <Badge key={link} variant="outline" className="flex items-center gap-1">
                           🔗 링크
                           <X 
-                            className="w-3 h-3 cursor-pointer hover:text-destructive" 
-                            onClick={() => removeLink(link)}
+                            className="w-3 h-3 cursor-pointer hover:text-destructive touch-manipulation" 
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); removeLink(link); }}
+                            onTouchStart={(e) => e.stopPropagation()}
                           />
                         </Badge>
                       ))}
@@ -312,9 +340,11 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                 {/* Submit Button */}
                 <div className="pt-4 border-t border-muted/20">
                   <Button 
-                    onClick={handleSubmit} 
+                    onClick={(e) => { e.preventDefault(); handleSubmit(); }} 
+                    onTouchStart={(e) => e.stopPropagation()}
                     disabled={!content.trim() || isSubmitting}
-                    className="w-full bg-purple-600 hover:bg-purple-700 font-medium py-3"
+                    type="button"
+                    className="w-full bg-purple-600 hover:bg-purple-700 font-medium py-3 touch-manipulation"
                   >
                     {isSubmitting ? "게시 중..." : "🟣 게시하기"}
                   </Button>

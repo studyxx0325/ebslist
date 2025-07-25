@@ -69,6 +69,8 @@
     font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", "Pretendard", 
                  "Inter", "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
     line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 }
 
@@ -155,5 +157,81 @@
   .dark .glass-effect {
     background: rgba(0, 0, 0, 0.2);
     border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  /* 모바일 터치 최적화 */
+  button, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  
+  /* iOS Safari 특정 이슈 해결 */
+  button:focus, 
+  input:focus, 
+  textarea:focus, 
+  select:focus {
+    outline: none;
+  }
+  
+  /* 모바일에서 hover 효과 방지 */
+  @media (hover: none) and (pointer: coarse) {
+    button:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    
+    .modern-button:hover {
+      transform: none !important;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+    }
+    
+    .modern-card:hover {
+      transform: none !important;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+    }
+  }
+  
+  /* 모바일 터치 반응성 개선 */
+  .touch-manipulation {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  
+  /* 모바일에서 활성 상태 표시 */
+  button:active, [role="button"]:active {
+    transform: scale(0.98);
+    opacity: 0.8;
+  }
+  
+  /* framer-motion과의 충돌 방지 */
+  [data-framer-motion-animate] {
+    -webkit-transform: none !important;
+    transform: none !important;
+  }
+  
+  /* iOS Safari input zoom 방지 */
+  input[type="text"], 
+  input[type="email"], 
+  input[type="password"], 
+  input[type="url"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+  
+  /* iOS 스크롤 bouncing 방지 */
+  html, body {
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+  }
+  
+  /* 모바일에서 페이지 스크롤 개선 */
+  body {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
   }
 }
