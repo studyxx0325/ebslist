@@ -383,8 +383,8 @@ export default function Dashboard() {
 
             {/* Analytics Charts */}
             <div className="space-y-8">
-              {/* Top Keywords and Works - Vertical Layout */}
-              <div className="space-y-8">
+              {/* Top Keywords and Works - Horizontal Layout */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* 1. 비문학 중요 키워드 TOP 10 */}
                 <Card className="border-muted-foreground/20">
                   <CardHeader className="pb-4">
