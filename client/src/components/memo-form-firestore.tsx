@@ -73,6 +73,7 @@ export function MemoFormFirestore({ folderId, documentId, onMemoCreated }: MemoF
     setIsSubmitting(true);
     try {
       await createMemo(folderId, documentId, {
+        title: "",
         content: content.trim(),
         tags,
         type,

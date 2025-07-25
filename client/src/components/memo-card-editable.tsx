@@ -1,0 +1,452 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Hash, X, Edit, Trash2, ExternalLink, Image as ImageIcon } from "lucide-react";
+import { updateMemo, deleteMemo } from "@/lib/firestore";
+import { useToast } from "@/hooks/use-toast";
+import type { FirestoreMemo } from "@shared/schema";
+
+interface MemoCardEditableProps {
+  memo: FirestoreMemo;
+  folderId: string;
+  documentId: string;
+  onMemoUpdated: () => void;
+  onMemoDeleted: () => void;
+}
+
+export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, onMemoDeleted }: MemoCardEditableProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState(memo.title);
+  const [editContent, setEditContent] = useState(memo.content);
+  const [editTags, setEditTags] = useState<string[]>(memo.tags);
+  const [newTag, setNewTag] = useState("");
+  const [editType, setEditType] = useState<"비문학" | "현대시" | "현대산문" | "고전시" | "고전산문">(memo.type);
+  const [editImages, setEditImages] = useState<string[]>(memo.images);
+  const [newImage, setNewImage] = useState("");
+  const [editLinks, setEditLinks] = useState<string[]>(memo.links);
+  const [newLink, setNewLink] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const { toast } = useToast();
+
+  const startEditing = () => {
+    setIsEditing(true);
+    setEditTitle(memo.title);
+    setEditContent(memo.content);
+    setEditTags([...memo.tags]);
+    setEditType(memo.type);
+    setEditImages([...memo.images]);
+    setEditLinks([...memo.links]);
+  };
+
+  const cancelEditing = () => {
+    setIsEditing(false);
+    setNewTag("");
+    setNewImage("");
+    setNewLink("");
+  };
+
+  const addTag = () => {
+    if (newTag.trim() && !editTags.includes(newTag.trim())) {
+      setEditTags([...editTags, newTag.trim()]);
+      setNewTag("");
+    }
+  };
+
+  const removeTag = (tagToRemove: string) => {
+    setEditTags(editTags.filter(tag => tag !== tagToRemove));
+  };
+
+  const addImage = () => {
+    if (newImage.trim() && !editImages.includes(newImage.trim())) {
+      setEditImages([...editImages, newImage.trim()]);
+      setNewImage("");
+    }
+  };
+
+  const removeImage = (imageToRemove: string) => {
+    setEditImages(editImages.filter(image => image !== imageToRemove));
+  };
+
+  const addLink = () => {
+    if (newLink.trim() && !editLinks.includes(newLink.trim())) {
+      setEditLinks([...editLinks, newLink.trim()]);
+      setNewLink("");
+    }
+  };
+
+  const removeLink = (linkToRemove: string) => {
+    setEditLinks(editLinks.filter(link => link !== linkToRemove));
+  };
+
+  const handleUpdate = async () => {
+    if (!editContent.trim()) {
+      toast({
+        title: "내용을 입력하세요",
+        description: "메모 내용이 필요합니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsUpdating(true);
+    try {
+      await updateMemo(folderId, documentId, memo.id, {
+        title: editTitle.trim(),
+        content: editContent.trim(),
+        tags: editTags,
+        type: editType,
+        images: editImages,
+        links: editLinks,
+      });
+
+      setIsEditing(false);
+      onMemoUpdated();
+      
+      toast({
+        title: "메모가 수정되었습니다",
+        description: "메모가 성공적으로 업데이트되었습니다.",
+      });
+    } catch (error) {
+      console.error("Error updating memo:", error);
+      toast({
+        title: "오류",
+        description: "메모 수정 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteMemo(folderId, documentId, memo.id);
+      onMemoDeleted();
+      
+      toast({
+        title: "메모가 삭제되었습니다",
+        description: "메모가 성공적으로 삭제되었습니다.",
+      });
+    } catch (error) {
+      console.error("Error deleting memo:", error);
+      toast({
+        title: "오류",
+        description: "메모 삭제 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  if (isEditing) {
+    return (
+      <Card className="border-muted/40 shadow-sm">
+        <CardContent className="p-6 space-y-4">
+          {/* Title Input */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">
+              제목
+            </label>
+            <Input
+              placeholder="작품명 또는 소제목을 입력하세요"
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              className="text-base"
+            />
+          </div>
+
+          {/* Content Input */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">
+              내용
+            </label>
+            <Textarea
+              placeholder="메모 내용을 입력하세요..."
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+              className="min-h-[120px] text-base resize-none"
+            />
+          </div>
+
+          {/* Type Selection */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">
+              분류 선택
+            </label>
+            <Select value={editType} onValueChange={(value: any) => setEditType(value)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="비문학">비문학</SelectItem>
+                <SelectItem value="현대시">현대시</SelectItem>
+                <SelectItem value="현대산문">현대산문</SelectItem>
+                <SelectItem value="고전시">고전시</SelectItem>
+                <SelectItem value="고전산문">고전산문</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Hashtag Input */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">
+              해시태그
+            </label>
+            <div className="flex gap-2">
+              <Input
+                placeholder="태그를 입력하세요"
+                value={newTag}
+                onChange={(e) => setNewTag(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
+                className="flex-1"
+              />
+              <Button size="sm" onClick={addTag} disabled={!newTag.trim()}>
+                추가
+              </Button>
+            </div>
+            {editTags.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {editTags.map((tag) => (
+                  <Badge key={tag} variant="secondary" className="flex items-center gap-1">
+                    <Hash className="w-3 h-3" />
+                    {tag}
+                    <X 
+                      className="w-3 h-3 cursor-pointer hover:text-destructive" 
+                      onClick={() => removeTag(tag)}
+                    />
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Image Input */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">
+              이미지 URL
+            </label>
+            <div className="flex gap-2">
+              <Input
+                placeholder="이미지 URL을 입력하세요"
+                value={newImage}
+                onChange={(e) => setNewImage(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addImage())}
+                className="flex-1"
+              />
+              <Button size="sm" onClick={addImage} disabled={!newImage.trim()}>
+                추가
+              </Button>
+            </div>
+            {editImages.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {editImages.map((image) => (
+                  <Badge key={image} variant="outline" className="flex items-center gap-1">
+                    🖼️ 이미지
+                    <X 
+                      className="w-3 h-3 cursor-pointer hover:text-destructive" 
+                      onClick={() => removeImage(image)}
+                    />
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Link Input */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">
+              링크 URL
+            </label>
+            <div className="flex gap-2">
+              <Input
+                placeholder="링크 URL을 입력하세요"
+                value={newLink}
+                onChange={(e) => setNewLink(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLink())}
+                className="flex-1"
+              />
+              <Button size="sm" onClick={addLink} disabled={!newLink.trim()}>
+                추가
+              </Button>
+            </div>
+            {editLinks.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {editLinks.map((link) => (
+                  <Badge key={link} variant="outline" className="flex items-center gap-1">
+                    🔗 링크
+                    <X 
+                      className="w-3 h-3 cursor-pointer hover:text-destructive" 
+                      onClick={() => removeLink(link)}
+                    />
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex gap-2 pt-4 border-t border-muted/20">
+            <Button 
+              onClick={handleUpdate} 
+              disabled={!editContent.trim() || isUpdating}
+              className="flex-1"
+            >
+              {isUpdating ? "저장 중..." : "저장"}
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={cancelEditing}
+              disabled={isUpdating}
+            >
+              취소
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="border-muted/40 shadow-sm hover:shadow-md transition-shadow">
+      <CardContent className="p-6">
+        <div className="space-y-4">
+          {/* Header with Action Buttons */}
+          <div className="flex items-start justify-between">
+            <div className="flex items-center space-x-2">
+              <Badge variant="outline" className="text-xs">
+                {memo.type}
+              </Badge>
+            </div>
+            <div className="flex items-center space-x-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                onClick={startEditing}
+              >
+                <Edit className="w-4 h-4" />
+              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>정말 삭제하시겠습니까?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      이 작업은 되돌릴 수 없습니다. 메모가 영구적으로 삭제됩니다.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>취소</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleDelete}
+                      className="bg-destructive hover:bg-destructive/90"
+                      disabled={isDeleting}
+                    >
+                      {isDeleting ? "삭제 중..." : "삭제"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          </div>
+
+          {/* Title */}
+          {memo.title && (
+            <div>
+              <h3 className="text-lg font-bold text-foreground leading-relaxed">
+                {memo.title}
+              </h3>
+            </div>
+          )}
+
+          {/* Content */}
+          <div className="prose prose-sm max-w-none">
+            <p className="text-foreground whitespace-pre-wrap leading-relaxed">
+              {memo.content}
+            </p>
+          </div>
+
+          {/* Tags */}
+          {memo.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {memo.tags.map((tag) => (
+                <Badge key={tag} variant="secondary" className="text-xs">
+                  <Hash className="w-3 h-3 mr-1" />
+                  {tag}
+                </Badge>
+              ))}
+            </div>
+          )}
+
+          {/* Images */}
+          {memo.images.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground flex items-center">
+                <ImageIcon className="w-4 h-4 mr-1" />
+                첨부된 이미지 ({memo.images.length}개)
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                {memo.images.map((imageUrl, index) => (
+                  <div key={index} className="aspect-video bg-muted rounded-lg flex items-center justify-center">
+                    <img 
+                      src={imageUrl} 
+                      alt={`첨부 이미지 ${index + 1}`}
+                      className="max-w-full max-h-full object-cover rounded-lg"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        target.nextElementSibling?.setAttribute('style', 'display: flex');
+                      }}
+                    />
+                    <div className="hidden items-center justify-center w-full h-full bg-muted rounded-lg">
+                      <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Links */}
+          {memo.links.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground flex items-center">
+                <ExternalLink className="w-4 h-4 mr-1" />
+                참고 링크 ({memo.links.length}개)
+              </p>
+              <div className="space-y-1">
+                {memo.links.map((linkUrl, index) => (
+                  <a
+                    key={index}
+                    href={linkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block text-sm text-primary hover:underline truncate"
+                  >
+                    🔗 {linkUrl}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

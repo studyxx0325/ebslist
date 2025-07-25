@@ -3,6 +3,7 @@ import {
   doc, 
   addDoc, 
   deleteDoc, 
+  updateDoc,
   onSnapshot, 
   query, 
   orderBy, 
@@ -95,6 +96,16 @@ export const createMemo = async (
   return docRef.id;
 };
 
+export const updateMemo = async (
+  folderId: string, 
+  documentId: string, 
+  memoId: string,
+  updates: Partial<Omit<FirestoreMemo, 'id' | 'createdAt'>>
+): Promise<void> => {
+  const memoRef = doc(db, "folders", folderId, "documents", documentId, "memos", memoId);
+  await updateDoc(memoRef, updates);
+};
+
 export const deleteMemo = async (
   folderId: string, 
   documentId: string, 
@@ -115,6 +126,7 @@ export const subscribeMemos = (
       const data = doc.data();
       memos.push({
         id: doc.id,
+        title: data.title || "",
         content: data.content,
         tags: data.tags || [],
         type: data.type || "비문학",
@@ -150,6 +162,7 @@ export const getAllMemos = async (): Promise<FirestoreMemo[]> => {
         const data = memoDoc.data();
         allMemos.push({
           id: memoDoc.id,
+          title: data.title || "",
           content: data.content,
           tags: data.tags || [],
           type: data.type || "비문학",

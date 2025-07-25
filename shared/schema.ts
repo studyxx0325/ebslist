@@ -17,6 +17,7 @@ export interface FirestoreDocument {
 
 export interface FirestoreMemo {
   id: string;
+  title: string;
   content: string;
   tags: string[];
   type: "비문학" | "현대시" | "현대산문" | "고전시" | "고전산문";

@@ -1,0 +1,300 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Hash, X, ChevronDown, ChevronUp } from "lucide-react";
+import { createMemo } from "@/lib/firestore";
+import { useToast } from "@/hooks/use-toast";
+
+interface MemoFormToggleProps {
+  folderId: string;
+  documentId: string;
+  onMemoCreated: () => void;
+}
+
+export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoFormToggleProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTag, setNewTag] = useState("");
+  const [type, setType] = useState<"비문학" | "현대시" | "현대산문" | "고전시" | "고전산문">("비문학");
+  const [images, setImages] = useState<string[]>([]);
+  const [newImage, setNewImage] = useState("");
+  const [links, setLinks] = useState<string[]>([]);
+  const [newLink, setNewLink] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+
+  const addTag = () => {
+    if (newTag.trim() && !tags.includes(newTag.trim())) {
+      setTags([...tags, newTag.trim()]);
+      setNewTag("");
+    }
+  };
+
+  const removeTag = (tagToRemove: string) => {
+    setTags(tags.filter(tag => tag !== tagToRemove));
+  };
+
+  const addImage = () => {
+    if (newImage.trim() && !images.includes(newImage.trim())) {
+      setImages([...images, newImage.trim()]);
+      setNewImage("");
+    }
+  };
+
+  const removeImage = (imageToRemove: string) => {
+    setImages(images.filter(image => image !== imageToRemove));
+  };
+
+  const addLink = () => {
+    if (newLink.trim() && !links.includes(newLink.trim())) {
+      setLinks([...links, newLink.trim()]);
+      setNewLink("");
+    }
+  };
+
+  const removeLink = (linkToRemove: string) => {
+    setLinks(links.filter(link => link !== linkToRemove));
+  };
+
+  const handleSubmit = async () => {
+    if (!content.trim()) {
+      toast({
+        title: "내용을 입력하세요",
+        description: "메모 내용이 필요합니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await createMemo(folderId, documentId, {
+        title: title.trim(),
+        content: content.trim(),
+        tags,
+        type,
+        images,
+        links,
+      });
+
+      // Reset form
+      setTitle("");
+      setContent("");
+      setTags([]);
+      setType("비문학");
+      setImages([]);
+      setLinks([]);
+      setIsOpen(false);
+      
+      onMemoCreated();
+      
+      toast({
+        title: "메모가 생성되었습니다",
+        description: "새로운 메모가 성공적으로 추가되었습니다.",
+      });
+    } catch (error) {
+      console.error("Error creating memo:", error);
+      toast({
+        title: "오류",
+        description: "메모 생성 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const toggleForm = () => {
+    setIsOpen(!isOpen);
+  };
+
+  return (
+    <div className="mb-6">
+      {/* Toggle Button */}
+      <Button
+        onClick={toggleForm}
+        className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-4 rounded-lg flex items-center justify-center gap-2 text-base"
+      >
+        🟣 게시하기
+        {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+      </Button>
+
+      {/* Expandable Form */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <Card className="mt-4 border-muted/40 shadow-sm">
+              <CardContent className="p-6 space-y-4">
+                {/* Title Input */}
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    제목
+                  </label>
+                  <Input
+                    placeholder="작품명 또는 소제목을 입력하세요"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="text-base"
+                  />
+                </div>
+
+                {/* Content Input */}
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    내용
+                  </label>
+                  <Textarea
+                    placeholder="메모 내용을 입력하세요..."
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    className="min-h-[120px] text-base resize-none"
+                  />
+                </div>
+
+                {/* Type Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    분류 선택
+                  </label>
+                  <Select value={type} onValueChange={(value: any) => setType(value)}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="비문학">비문학</SelectItem>
+                      <SelectItem value="현대시">현대시</SelectItem>
+                      <SelectItem value="현대산문">현대산문</SelectItem>
+                      <SelectItem value="고전시">고전시</SelectItem>
+                      <SelectItem value="고전산문">고전산문</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Hashtag Input */}
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    해시태그 입력
+                  </label>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="태그를 입력하세요"
+                      value={newTag}
+                      onChange={(e) => setNewTag(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
+                      className="flex-1"
+                    />
+                    <Button size="sm" onClick={addTag} disabled={!newTag.trim()}>
+                      추가
+                    </Button>
+                  </div>
+                  {tags.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {tags.map((tag) => (
+                        <Badge key={tag} variant="secondary" className="flex items-center gap-1">
+                          <Hash className="w-3 h-3" />
+                          {tag}
+                          <X 
+                            className="w-3 h-3 cursor-pointer hover:text-destructive" 
+                            onClick={() => removeTag(tag)}
+                          />
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Image URL Input */}
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    이미지 URL 입력
+                  </label>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="이미지 URL을 입력하세요"
+                      value={newImage}
+                      onChange={(e) => setNewImage(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addImage())}
+                      className="flex-1"
+                    />
+                    <Button size="sm" onClick={addImage} disabled={!newImage.trim()}>
+                      추가
+                    </Button>
+                  </div>
+                  {images.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {images.map((image) => (
+                        <Badge key={image} variant="outline" className="flex items-center gap-1">
+                          🖼️ 이미지
+                          <X 
+                            className="w-3 h-3 cursor-pointer hover:text-destructive" 
+                            onClick={() => removeImage(image)}
+                          />
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Link URL Input */}
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    링크 URL 입력
+                  </label>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="링크 URL을 입력하세요"
+                      value={newLink}
+                      onChange={(e) => setNewLink(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLink())}
+                      className="flex-1"
+                    />
+                    <Button size="sm" onClick={addLink} disabled={!newLink.trim()}>
+                      추가
+                    </Button>
+                  </div>
+                  {links.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {links.map((link) => (
+                        <Badge key={link} variant="outline" className="flex items-center gap-1">
+                          🔗 링크
+                          <X 
+                            className="w-3 h-3 cursor-pointer hover:text-destructive" 
+                            onClick={() => removeLink(link)}
+                          />
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Submit Button */}
+                <div className="pt-4 border-t border-muted/20">
+                  <Button 
+                    onClick={handleSubmit} 
+                    disabled={!content.trim() || isSubmitting}
+                    className="w-full bg-purple-600 hover:bg-purple-700 font-medium py-3"
+                  >
+                    {isSubmitting ? "게시 중..." : "🟣 게시하기"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
