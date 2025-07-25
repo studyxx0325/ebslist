@@ -69,8 +69,11 @@
     font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", "Pretendard", 
                  "Inter", "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
     line-height: 1.6;
-    -webkit-tap-highlight-color: transparent;
+    -webkit-tap-highlight-color: rgba(0,0,0,0.1);
     touch-action: manipulation;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
   }
 }
 
@@ -208,8 +211,8 @@
   
   /* framer-motion과의 충돌 방지 */
   [data-framer-motion-animate] {
-    -webkit-transform: none !important;
-    transform: none !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
   }
   
   /* iOS Safari input zoom 방지 */
@@ -263,19 +266,24 @@
   
   /* 검색창 터치 반응성 개선 */
   .search-input-mobile {
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    pointer-events: auto;
-    -webkit-user-select: text;
-    user-select: text;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: rgba(0,0,0,0.1) !important;
+    pointer-events: auto !important;
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    position: relative !important;
+    z-index: 10 !important;
   }
   
   /* 버튼 터치 최적화 */
   .touch-manipulation {
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    -webkit-user-select: none;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: rgba(0,0,0,0.1) !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 10 !important;
   }
   
   /* 스크롤바 숨기기 (모바일 환경) */
@@ -287,5 +295,44 @@
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
+  }
+  
+  /* 전역 터치 이벤트 강제 활성화 */
+  * {
+    pointer-events: auto !important;
+  }
+  
+  /* 모든 버튼과 인터랙티브 요소에 터치 활성화 */
+  button, 
+  [role="button"], 
+  input, 
+  textarea, 
+  select, 
+  a, 
+  [tabindex], 
+  .cursor-pointer {
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: rgba(0,0,0,0.1) !important;
+    position: relative !important;
+    z-index: 1 !important;
+  }
+  
+  /* 모달과 오버레이 터치 이벤트 복구 */
+  [data-state="open"],
+  [data-state="closed"],
+  .fixed,
+  .absolute {
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+  
+  /* Radix UI 컴포넌트 터치 활성화 */
+  [data-radix-select-trigger],
+  [data-radix-dialog-trigger],
+  [data-radix-alert-dialog-trigger] {
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: rgba(0,0,0,0.1) !important;
   }
 }

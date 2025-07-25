@@ -163,8 +163,13 @@ export function SidebarFirestore({
         className="fixed inset-0 bg-black/50 lg:hidden"
         initial={{ opacity: 0 }}
         animate={{ opacity: isOpen ? 1 : 0 }}
-        style={{ pointerEvents: isOpen ? "auto" : "none" }}
+        style={{ 
+          pointerEvents: isOpen ? "auto" : "none",
+          touchAction: "manipulation",
+          zIndex: 40
+        }}
         onClick={onClose}
+        onTouchStart={(e) => e.stopPropagation()}
       />
 
       {/* Sidebar */}
