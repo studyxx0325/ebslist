@@ -190,43 +190,32 @@ export interface FirestoreMemoWithPath extends FirestoreMemo {
 // Subscribe to all memos with path information for real-time dashboard updates
 export const subscribeAllMemosWithPath = (callback: (memos: FirestoreMemoWithPath[]) => void) => {
   let unsubscribeFunctions: (() => void)[] = [];
-  const allMemos: FirestoreMemoWithPath[] = [];
   
   const unsubscribeFolders = subscribeFolders(async (folders) => {
     // Clear existing subscriptions
     unsubscribeFunctions.forEach(fn => fn());
     unsubscribeFunctions = [];
-    allMemos.length = 0;
     
-    let totalDocuments = 0;
-    let loadedDocuments = 0;
+    const allMemos: FirestoreMemoWithPath[] = [];
+    let pendingDocuments = 0;
+    let processedDocuments = 0;
     
-    // Count total documents across all folders
-    for (const folder of folders) {
-      const documentsSnapshot = await getDocs(documentsCollection(folder.id));
-      totalDocuments += documentsSnapshot.size;
-    }
-    
-    if (totalDocuments === 0) {
-      callback([]);
-      return;
-    }
-    
-    // Subscribe to all documents and their memos
+    // Count total documents and subscribe to each
     for (const folder of folders) {
       const documentsSnapshot = await getDocs(documentsCollection(folder.id));
       
       documentsSnapshot.forEach((documentDoc) => {
+        pendingDocuments++;
         const documentData = documentDoc.data();
         const documentId = documentDoc.id;
         
         const unsubscribe = subscribeMemos(folder.id, documentId, (memos) => {
-          // Remove existing memos from this document
+          // Remove existing memos from this specific document
           const filteredMemos = allMemos.filter(memo => 
             !(memo._folderId === folder.id && memo._documentId === documentId)
           );
           
-          // Add new memos with path metadata
+          // Add new memos with complete path metadata
           const memosWithPath: FirestoreMemoWithPath[] = memos.map(memo => ({
             ...memo,
             _folderId: folder.id,
@@ -235,16 +224,23 @@ export const subscribeAllMemosWithPath = (callback: (memos: FirestoreMemoWithPat
             _folderName: folder.name
           }));
           
-          allMemos.splice(0, allMemos.length, ...filteredMemos, ...memosWithPath);
-          loadedDocuments++;
+          // Update memo list
+          allMemos.length = 0;
+          allMemos.push(...filteredMemos, ...memosWithPath);
           
-          if (loadedDocuments === totalDocuments) {
+          processedDocuments++;
+          if (processedDocuments === pendingDocuments) {
             callback([...allMemos]);
           }
         });
         
         unsubscribeFunctions.push(unsubscribe);
       });
+    }
+    
+    // Handle case with no documents
+    if (pendingDocuments === 0) {
+      callback([]);
     }
   });
   

@@ -20,13 +20,15 @@ import { VideosModal } from "@/components/videos-modal";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAllMemos, useFolders, useAllDocuments, useVideos } from "@/hooks/useFirestore";
 import type { LiteraryWork, FirestoreFolder, FirestoreDocument, FirestoreMemo } from "@shared/schema";
+import type { FirestoreMemoWithPath } from "@/lib/firestore";
 
 export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<FirestoreMemo[]>([]);
+  const [searchResults, setSearchResults] = useState<FirestoreMemoWithPath[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [videoFormOpen, setVideoFormOpen] = useState(false);
   const [videosModalOpen, setVideosModalOpen] = useState(false);
+  const [selectedDocument, setSelectedDocument] = useState<{ id: string; name: string; folderId: string } | null>(null);
   const isMobile = useIsMobile();
 
   // Fetch data from Firestore
@@ -84,12 +86,6 @@ export default function Dashboard() {
       .slice(0, 10)
       .map(([keyword]) => keyword);
   }, [allMemos]);
-
-  const [selectedDocument, setSelectedDocument] = useState<{
-    id: string;
-    name: string;
-    folderId: string;
-  } | null>(null);
 
   // Filter memos by selected document if any
   const filteredMemos = useMemo(() => {
@@ -200,7 +196,7 @@ export default function Dashboard() {
   const handleSearch = (query: string) => {
     setSearchQuery(query);
     if (query.trim() && Array.isArray(allMemos)) {
-      // Search in memos by content, title, and tags
+      // Search in memos by content, title, and tags - now with path information
       const filteredMemos = allMemos.filter(memo => 
         memo.content.toLowerCase().includes(query.toLowerCase()) ||
         memo.title.toLowerCase().includes(query.toLowerCase()) ||
@@ -210,7 +206,7 @@ export default function Dashboard() {
         ))
       );
       
-      setSearchResults(filteredMemos);
+      setSearchResults(filteredMemos as FirestoreMemoWithPath[]);
     } else {
       setSearchResults([]);
     }
@@ -302,25 +298,12 @@ export default function Dashboard() {
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {searchResults.map((result) => {
-                      // Find the folder and document for this memo by searching through all folders/documents
-                      let folderId = null;
-                      let documentId = null;
-                      let documentName = null;
-                      let folderName = null;
-                      
-                      // Simple approach: find the first document that might contain this memo
-                      Object.entries(documentsMap).forEach(([currentFolderId, documents]) => {
-                        if (!folderId) { // Only if we haven't found a match yet
-                          const document = documents[0]; // Use first document in folder as fallback
-                          if (document) {
-                            folderId = currentFolderId;
-                            documentId = document.id;
-                            documentName = document.name;
-                            const folder = folders.find(f => f.id === currentFolderId);
-                            folderName = folder?.name || "알 수 없음";
-                          }
-                        }
-                      });
+                      // Get path information directly from memo metadata (now available with FirestoreMemoWithPath)
+                      const memoWithPath = result as FirestoreMemoWithPath;
+                      const folderId = memoWithPath._folderId;
+                      const documentId = memoWithPath._documentId;
+                      const documentName = memoWithPath._documentName;
+                      const folderName = memoWithPath._folderName;
                       
                       return (
                         <div 
@@ -328,8 +311,10 @@ export default function Dashboard() {
                           className="p-4 bg-muted/30 rounded-xl hover:bg-muted/50 transition-all duration-200 cursor-pointer"
                           onClick={() => {
                             if (folderId && documentId) {
-                              // Navigate to memo page with highlight parameter
+                              // Navigate to the correct memo page with highlight parameter
                               window.location.href = `/memos/${folderId}/${documentId}?highlight=${result.id}`;
+                            } else {
+                              console.warn('메모의 경로 정보를 찾을 수 없습니다:', result.id);
                             }
                           }}
                         >

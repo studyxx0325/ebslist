@@ -4,7 +4,9 @@ import {
   subscribeDocuments, 
   subscribeMemos, 
   subscribeAllMemos,
-  subscribeVideos
+  subscribeAllMemosWithPath,
+  subscribeVideos,
+  type FirestoreMemoWithPath
 } from "@/lib/firestore";
 import type { FirestoreFolder, FirestoreDocument, FirestoreMemo, FirestoreVideo } from "@shared/schema";
 
@@ -71,14 +73,14 @@ export const useMemos = (folderId: string | null, documentId: string | null) => 
   return { memos, loading };
 };
 
-// Hook for all memos (for dashboard analytics)
+// Hook for all memos with path information (for dashboard analytics and search)
 export const useAllMemos = () => {
-  const [memos, setMemos] = useState<FirestoreMemo[]>([]);
+  const [memos, setMemos] = useState<FirestoreMemoWithPath[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = subscribeAllMemos((memos) => {
-      setMemos(memos);
+    const unsubscribe = subscribeAllMemosWithPath((memosWithPath) => {
+      setMemos(memosWithPath);
       setLoading(false);
     });
 
