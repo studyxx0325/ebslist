@@ -21,9 +21,12 @@ export function VideoForm({ onSubmit, onCancel }: VideoFormProps) {
 
   const addTag = () => {
     const trimmedTag = tagInput.trim();
+    console.log("Adding tag:", trimmedTag, "Current tags:", tags);
     if (trimmedTag && !tags.includes(trimmedTag)) {
-      setTags([...tags, trimmedTag]);
+      const newTags = [...tags, trimmedTag];
+      setTags(newTags);
       setTagInput("");
+      console.log("Tags after adding:", newTags);
     }
   };
 
@@ -67,6 +70,8 @@ export function VideoForm({ onSubmit, onCancel }: VideoFormProps) {
       const thumbnail = getYouTubeThumbnail(videoId);
       
       console.log("Creating video with:", { url, title, thumbnail, tags });
+      console.log("Tags array length:", tags.length);
+      console.log("Tags array content:", tags);
       await createVideo(url, title, thumbnail, tags);
       
       toast({
