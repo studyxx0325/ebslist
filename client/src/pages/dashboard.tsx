@@ -346,7 +346,7 @@ export default function Dashboard() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">기관/폴더</p>
+                      <p className="text-sm font-medium text-muted-foreground">폴더</p>
                       <p className="text-3xl font-bold text-foreground">{Array.isArray(folders) ? folders.length : 0}</p>
                     </div>
                     <BarChart3 className="h-8 w-8 text-primary" />
