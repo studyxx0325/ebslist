@@ -461,12 +461,12 @@ export default function Dashboard() {
 
               {/* Other Analytics - Below the main two */}
               <div className="space-y-8">
-                {/* 3. 작품 유형별 중복 작품 분석 */}
+                {/* 3. 문학 유형별 중복 작품 분석 */}
                 <Card className="border-muted-foreground/20">
                   <CardHeader className="pb-4">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <BarChart3 className="h-5 w-5" />
-                      작품 유형별 중복 작품 분석
+                      문학 유형별 중복 작품 분석
                     </CardTitle>
                     {/* 토글 버튼들 */}
                     <div className="flex flex-wrap gap-2 mt-4">
