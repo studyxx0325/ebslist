@@ -121,11 +121,17 @@ export default function Dashboard() {
       .map(([keyword, count]) => ({ keyword, count }));
   }, [filteredMemos]);
 
-  // 문학 중요 작품 (1회 이상) - 태그에서 작품명으로 추정
+  // 문학 중요 작품 (1회 이상) - 문학 유형만 필터링
   const importantWorks = useMemo(() => {
     if (!Array.isArray(filteredMemos)) return [];
 
-    const workCounts = filteredMemos.reduce((acc, memo) => {
+    // 문학 유형만 필터링 ("현대시", "현대산문", "고전시", "고전산문")
+    const literaryTypes = ["현대시", "현대산문", "고전시", "고전산문"];
+    const literaryMemos = filteredMemos.filter(memo => 
+      memo.type && literaryTypes.includes(memo.type)
+    );
+
+    const workCounts = literaryMemos.reduce((acc, memo) => {
       memo.tags?.forEach(tag => {
         if (tag.length > 2) { // 작품명은 보통 2글자 이상
           acc[tag] = (acc[tag] || 0) + 1;
@@ -161,6 +167,12 @@ export default function Dashboard() {
     };
 
     const worksInType = filteredMemos.filter(memo => {
+      // 먼저 type이 선택된 문학 유형과 일치하는지 확인
+      if (memo.type === selectedWorkType) {
+        return true;
+      }
+      
+      // 그 다음 키워드 기반으로 분류 (보조적)
       const keywords = typeKeywords[selectedWorkType as keyof typeof typeKeywords] || [];
       return memo.tags?.some(tag => 
         keywords.some(keyword => tag.includes(keyword))
