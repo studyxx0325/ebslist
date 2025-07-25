@@ -104,29 +104,11 @@ export default function Dashboard() {
       return acc;
     }, {} as Record<string, number>);
 
-    const realData = Object.entries(keywordCounts)
-      .filter(([, count]) => count >= 1)
+    return Object.entries(keywordCounts)
+      .filter(([, count]) => count >= 1) // 1회 이상으로 완화
       .sort(([,a], [,b]) => b - a)
       .slice(0, 10)
       .map(([keyword, count]) => ({ keyword, count }));
-
-    // 실제 데이터가 없으면 샘플 데이터 표시
-    if (realData.length === 0) {
-      return [
-        { keyword: "화법과작문", count: 8 },
-        { keyword: "독서", count: 7 },
-        { keyword: "언어와매체", count: 6 },
-        { keyword: "논증", count: 5 },
-        { keyword: "비문학", count: 4 },
-        { keyword: "문제유형", count: 3 },
-        { keyword: "고득점", count: 3 },
-        { keyword: "분석", count: 2 },
-        { keyword: "실전", count: 2 },
-        { keyword: "기출", count: 1 }
-      ];
-    }
-
-    return realData;
   }, [filteredMemos]);
 
   // 문학 중요 작품 (1회 이상) - 태그에서 작품명으로 추정
@@ -142,33 +124,15 @@ export default function Dashboard() {
       return acc;
     }, {} as Record<string, number>);
 
-    const realData = Object.entries(workCounts)
-      .filter(([, count]) => count >= 1)
+    return Object.entries(workCounts)
+      .filter(([, count]) => count >= 1) // 1회 이상으로 완화
       .sort(([,a], [,b]) => b - a)
       .slice(0, 10)
       .map(([title, count]) => ({ 
         title, 
-        author: "작가미상",
+        author: "작가미상", // 실제로는 메모 내용에서 추출해야 함
         count 
       }));
-
-    // 실제 데이터가 없으면 샘플 데이터 표시
-    if (realData.length === 0) {
-      return [
-        { title: "운수좋은날", author: "현진건", count: 5 },
-        { title: "메밀꽃필무렵", author: "이효석", count: 4 },
-        { title: "봄봄", author: "김유정", count: 4 },
-        { title: "동백꽃", author: "김유정", count: 3 },
-        { title: "사랑손님과어머니", author: "주요섭", count: 3 },
-        { title: "진달래꽃", author: "김소월", count: 2 },
-        { title: "님의침묵", author: "한용운", count: 2 },
-        { title: "광야", author: "이육사", count: 2 },
-        { title: "청산별곡", author: "작가미상", count: 1 },
-        { title: "춘향가", author: "작가미상", count: 1 }
-      ];
-    }
-
-    return realData;
   }, [filteredMemos]);
 
   // 작품 유형별 데이터 (토글용)
@@ -178,67 +142,7 @@ export default function Dashboard() {
   const worksByType = useMemo(() => {
     if (!Array.isArray(filteredMemos)) return [];
     
-    // 실제 데이터가 없으면 샘플 데이터 표시
-    const sampleWorksByType = {
-      "현대시": [
-        { title: "진달래꽃", author: "김소월", count: 3 },
-        { title: "님의침묵", author: "한용운", count: 2 },
-        { title: "광야", author: "이육사", count: 2 },
-        { title: "서시", author: "윤동주", count: 1 }
-      ],
-      "현대산문": [
-        { title: "운수좋은날", author: "현진건", count: 5 },
-        { title: "메밀꽃필무렵", author: "이효석", count: 4 },
-        { title: "봄봄", author: "김유정", count: 4 },
-        { title: "동백꽃", author: "김유정", count: 3 }
-      ],
-      "고전시": [
-        { title: "청산별곡", author: "작가미상", count: 2 },
-        { title: "정과정", author: "정서", count: 1 },
-        { title: "관동별곡", author: "정철", count: 1 }
-      ],
-      "고전산문": [
-        { title: "춘향가", author: "작가미상", count: 3 },
-        { title: "흥부가", author: "작가미상", count: 2 },
-        { title: "토끼전", author: "작가미상", count: 1 }
-      ]
-    };
-
-    // 실제 메모 데이터에서 해당 유형 추출
-    const typeKeywords = {
-      "현대시": ["현대시", "김소월", "한용운", "윤동주", "이육사"],
-      "현대산문": ["현진건", "이효석", "김유정", "주요섭", "현대소설"],
-      "고전시": ["청산별곡", "정과정", "관동별곡", "고려가요", "가사"],
-      "고전산문": ["춘향가", "흥부가", "토끼전", "판소리", "고전소설"]
-    };
-
-    const currentTypeKeywords = typeKeywords[selectedWorkType as keyof typeof typeKeywords] || [];
-    
-    const typeCounts = filteredMemos.reduce((acc, memo) => {
-      memo.tags?.forEach(tag => {
-        if (currentTypeKeywords.some(keyword => tag.includes(keyword)) && tag.length > 2) {
-          acc[tag] = (acc[tag] || 0) + 1;
-        }
-      });
-      return acc;
-    }, {} as Record<string, number>);
-
-    const realTypeData = Object.entries(typeCounts)
-      .filter(([, count]) => count >= 1)
-      .sort(([,a], [,b]) => b - a)
-      .slice(0, 10)
-      .map(([title, count]) => ({ 
-        title, 
-        author: "작가미상",
-        count 
-      }));
-
-    // 실제 데이터가 없으면 샘플 데이터 반환
-    if (realTypeData.length === 0) {
-      return sampleWorksByType[selectedWorkType as keyof typeof sampleWorksByType] || [];
-    }
-
-    return realTypeData;
+    // 간단한 키워드 기반 분류 (실제로는 더 정교한 분류 필요)
     const typeKeywords = {
       현대시: ["시", "현대시", "자유시", "서정시"],
       현대산문: ["소설", "수필", "현대소설", "단편"],
