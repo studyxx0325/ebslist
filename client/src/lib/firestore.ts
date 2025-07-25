@@ -329,15 +329,18 @@ export const subscribeVideos = (callback: (videos: FirestoreVideo[]) => void) =>
   return onSnapshot(q, (snapshot) => {
     const videos: FirestoreVideo[] = [];
     snapshot.forEach((doc) => {
+      const data = doc.data();
+      console.log("Video data from Firestore:", data); // Debug log
       videos.push({
         id: doc.id,
-        url: doc.data().url,
-        title: doc.data().title,
-        thumbnail: doc.data().thumbnail,
-        tags: doc.data().tags || [],
-        createdAt: doc.data().createdAt?.toDate() || new Date(),
+        url: data.url,
+        title: data.title,
+        thumbnail: data.thumbnail,
+        tags: data.tags || [],
+        createdAt: data.createdAt?.toDate() || new Date(),
       });
     });
+    console.log("Final videos array:", videos); // Debug log
     callback(videos);
   });
 };
@@ -365,9 +368,18 @@ export const getYouTubeTitle = async (url: string): Promise<string> => {
   if (!videoId) return "YouTube 영상";
   
   try {
-    // This is a simple fallback - in production you'd use YouTube API
-    return `YouTube 영상 (${videoId})`;
+    // Try to fetch the title from YouTube's oEmbed API
+    const oEmbedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
+    const response = await fetch(oEmbedUrl);
+    
+    if (response.ok) {
+      const data = await response.json();
+      return data.title || `YouTube 영상`;
+    }
   } catch (error) {
-    return "YouTube 영상";
+    console.log("Failed to fetch YouTube title:", error);
   }
+  
+  // Fallback to generic title
+  return `YouTube 영상`;
 };

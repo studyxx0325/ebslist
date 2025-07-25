@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -40,6 +41,9 @@ export function VideosModal({ isOpen, onClose }: VideosModalProps) {
               {showForm ? "취소" : "추가하기"}
             </Button>
           </DialogTitle>
+          <DialogDescription>
+            등록된 모든 관련 영상을 확인하고 관리할 수 있습니다.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="overflow-y-auto">

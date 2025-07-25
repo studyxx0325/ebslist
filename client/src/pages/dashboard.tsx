@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -529,6 +530,9 @@ export default function Dashboard() {
                           <DialogContent className="max-w-md">
                             <DialogHeader>
                               <DialogTitle>새 영상 추가</DialogTitle>
+                              <DialogDescription>
+                                YouTube 영상 URL과 해시태그를 추가하세요.
+                              </DialogDescription>
                             </DialogHeader>
                             <VideoForm 
                               onSubmit={() => setVideoFormOpen(false)}

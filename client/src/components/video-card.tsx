@@ -88,10 +88,10 @@ export function VideoCard({ video, onDelete }: VideoCardProps) {
         </h3>
         
         {/* Tags */}
-        {video.tags.length > 0 && (
+        {video.tags && video.tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
-            {video.tags.slice(0, 3).map((tag) => (
-              <Badge key={tag} variant="secondary" className="text-xs px-2 py-1">
+            {video.tags.slice(0, 3).map((tag, index) => (
+              <Badge key={`${tag}-${index}`} variant="secondary" className="text-xs px-2 py-1">
                 #{tag}
               </Badge>
             ))}
