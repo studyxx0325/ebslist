@@ -123,7 +123,22 @@
   
   .memo-card {
     @apply modern-card;
-    padding: 1.5rem;
+  }
+  
+  /* Fix input border alignment issues */
+  input[type="text"], input[type="email"], input[type="password"], input[type="url"] {
+    line-height: 1.5;
+    box-sizing: border-box;
+    vertical-align: middle;
+  }
+  
+  /* Ensure consistent input styling */
+  .input-field-fix {
+    height: 40px !important;
+    line-height: 1.5 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
   }
   
   .modern-input {
