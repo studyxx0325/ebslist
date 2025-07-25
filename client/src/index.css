@@ -227,11 +227,65 @@
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     position: relative;
+    height: 100%;
   }
   
   /* 모바일에서 페이지 스크롤 개선 */
   body {
     -webkit-text-size-adjust: 100%;
     -ms-text-size-adjust: 100%;
+  }
+  
+  /* 모바일 뷰포트 높이 문제 해결 */
+  .mobile-viewport-fix {
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport height */
+  }
+  
+  /* 스크롤 컨테이너 최적화 */
+  .scroll-container {
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+  
+  /* 사이드바 z-index 및 터치 반응성 개선 */
+  .sidebar-mobile {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 9999;
+    touch-action: manipulation;
+    pointer-events: auto;
+  }
+  
+  /* 검색창 터치 반응성 개선 */
+  .search-input-mobile {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    pointer-events: auto;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  
+  /* 버튼 터치 최적화 */
+  .touch-manipulation {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  
+  /* 스크롤바 숨기기 (모바일 환경) */
+  @media (max-width: 768px) {
+    .scroll-container::-webkit-scrollbar {
+      display: none;
+    }
+    .scroll-container {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
   }
 }

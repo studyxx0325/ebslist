@@ -169,7 +169,7 @@ export function SidebarFirestore({
 
       {/* Sidebar */}
       <motion.aside
-        className="fixed z-50 w-80 h-full bg-background border-r border-border"
+        className="fixed z-50 w-80 h-full bg-background border-r border-border sidebar-mobile"
         initial={{ x: -320 }}
         animate={{ x: isOpen ? 0 : -320 }}
         transition={{ 
@@ -196,8 +196,9 @@ export function SidebarFirestore({
             <Button
               variant="ghost"
               size="icon"
-              className="modern-button"
-              onClick={onClose}
+              className="modern-button touch-manipulation"
+              onClick={(e) => { e.preventDefault(); onClose(); }}
+              onTouchStart={(e) => e.stopPropagation()}
             >
               <X size={18} />
             </Button>
@@ -254,8 +255,9 @@ export function SidebarFirestore({
                     <div className="flex items-center">
                       <Button
                         variant="ghost"
-                        className="flex-1 justify-start p-4 h-auto text-base rounded-xl hover:bg-muted transition-all duration-200"
-                        onClick={() => toggleFolder(folder.id)}
+                        className="flex-1 justify-start p-4 h-auto text-base rounded-xl hover:bg-muted transition-all duration-200 touch-manipulation"
+                        onClick={(e) => { e.preventDefault(); toggleFolder(folder.id); }}
+                        onTouchStart={(e) => e.stopPropagation()}
                       >
                         <ChevronRight
                           size={18}
@@ -367,15 +369,17 @@ export function SidebarFirestore({
                             <Button
                               variant="ghost"
                               size="sm"
-                              className={`flex-1 justify-start text-sm py-2.5 px-3 rounded-lg transition-all duration-200 ${
+                              className={`flex-1 justify-start text-sm py-2.5 px-3 rounded-lg transition-all duration-200 touch-manipulation ${
                                 selectedDocument === document.id
                                   ? "bg-primary/10 text-primary font-medium"
                                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                               }`}
-                              onClick={() => {
+                              onClick={(e) => {
+                                e.preventDefault();
                                 setLocation(`/memos/${folder.id}/${document.id}`);
                                 onDocumentSelect(document.id, document.name, folder.id);
                               }}
+                              onTouchStart={(e) => e.stopPropagation()}
                             >
                               <File size={14} className="mr-2" />
                               {document.name}
