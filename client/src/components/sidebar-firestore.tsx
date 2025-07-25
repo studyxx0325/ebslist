@@ -182,21 +182,14 @@ export function SidebarFirestore({
         <div className="flex flex-col h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-8 border-b border-border">
-            <h1 
-              className="text-2xl font-bold flex items-center text-foreground cursor-pointer hover:opacity-80 transition-opacity duration-200"
-              onClick={() => {
-                setLocation("/");
-                onDocumentDeleted();
-                onClose();
-              }}
-            >
+            <h1 className="text-2xl font-bold flex items-center text-foreground">
               <BookOpen className="mr-3 text-primary" size={24} />
-              문학작품 분석
+              EBS 연계
             </h1>
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden modern-button"
+              className="modern-button"
               onClick={onClose}
             >
               <X size={18} />
