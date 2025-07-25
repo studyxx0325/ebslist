@@ -383,175 +383,179 @@ export default function Dashboard() {
 
             {/* Analytics Charts */}
             <div className="space-y-8">
+              {/* Top Keywords and Works - Vertical Layout */}
               <div className="space-y-8">
-              {/* 1. 비문학 중요 키워드 TOP 10 */}
-              <Card className="border-muted-foreground/20">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Hash className="h-5 w-5" />
-                    비문학 중요 키워드 TOP 10
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {importantKeywords.length > 0 ? importantKeywords.map((item, index) => (
-                      <div key={item.keyword} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
-                            {index + 1}
+                {/* 1. 비문학 중요 키워드 TOP 10 */}
+                <Card className="border-muted-foreground/20">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Hash className="h-5 w-5" />
+                      비문학 중요 키워드 TOP 10
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {importantKeywords.length > 0 ? importantKeywords.map((item, index) => (
+                        <div key={item.keyword} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                              {index + 1}
+                            </div>
+                            <span className="font-medium text-foreground">{item.keyword}</span>
                           </div>
-                          <span className="font-medium text-foreground">{item.keyword}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">중복횟수</span>
+                            <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
+                              <span>★</span> {item.count}
+                            </Badge>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-muted-foreground">중복횟수</span>
-                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
-                            <span>★</span> {item.count}
-                          </Badge>
-                        </div>
-                      </div>
-                    )) : (
-                      <p className="text-muted-foreground text-center py-8">
-                        작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
-                        메모에 태그를 2회 이상 추가하면 중요 키워드가 나타납니다.
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                      )) : (
+                        <p className="text-muted-foreground text-center py-8">
+                          작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
+                          메모에 태그를 추가하면 중요 키워드가 나타납니다.
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              {/* 2. 문학 중요 작품 TOP 10 */}
-              <Card className="border-muted-foreground/20">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <BookOpen className="h-5 w-5" />
-                    문학 중요 작품 TOP 10
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {importantWorks.length > 0 ? importantWorks.map((work, index) => (
-                      <div key={work.title} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
-                            {index + 1}
+                {/* 2. 문학 중요 작품 TOP 10 */}
+                <Card className="border-muted-foreground/20">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <BookOpen className="h-5 w-5" />
+                      문학 중요 작품 TOP 10
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {importantWorks.length > 0 ? importantWorks.map((work, index) => (
+                        <div key={work.title} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                              {index + 1}
+                            </div>
+                            <div>
+                              <p className="font-medium text-foreground">{work.title}</p>
+                              <p className="text-xs text-muted-foreground">{work.author}</p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-medium text-foreground">{work.title}</p>
-                            <p className="text-xs text-muted-foreground">{work.author}</p>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">중복횟수</span>
+                            <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
+                              <span>★</span> {work.count}
+                            </Badge>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-muted-foreground">중복횟수</span>
-                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
-                            <span>★</span> {work.count}
-                          </Badge>
-                        </div>
-                      </div>
-                    )) : (
-                      <p className="text-muted-foreground text-center py-8">
-                        작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
-                        작품명을 태그로 2회 이상 추가하면 중요 작품이 나타납니다.
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                      )) : (
+                        <p className="text-muted-foreground text-center py-8">
+                          작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
+                          작품명을 태그로 추가하면 중요 작품이 나타납니다.
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
 
-              {/* 3. 작품 유형별 중복 작품 분석 */}
-              <Card className="border-muted-foreground/20">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <BarChart3 className="h-5 w-5" />
-                    작품 유형별 중복 작품 분석
-                  </CardTitle>
-                  {/* 토글 버튼들 */}
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    {workTypes.map((type) => (
-                      <Button
-                        key={type}
-                        variant={selectedWorkType === type ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setSelectedWorkType(type)}
-                        className="rounded-full px-4 py-2 text-sm"
-                      >
-                        {type}
-                      </Button>
-                    ))}
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <h4 className="font-medium text-foreground mb-3">{selectedWorkType} 분야</h4>
-                    {worksByType.length > 0 ? worksByType.map((work, index) => (
-                      <div key={work.title} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
-                            {index + 1}
+              {/* Other Analytics - Below the main two */}
+              <div className="space-y-8">
+                {/* 3. 작품 유형별 중복 작품 분석 */}
+                <Card className="border-muted-foreground/20">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <BarChart3 className="h-5 w-5" />
+                      작품 유형별 중복 작품 분석
+                    </CardTitle>
+                    {/* 토글 버튼들 */}
+                    <div className="flex flex-wrap gap-2 mt-4">
+                      {workTypes.map((type) => (
+                        <Button
+                          key={type}
+                          variant={selectedWorkType === type ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setSelectedWorkType(type)}
+                          className="rounded-full px-4 py-2 text-sm"
+                        >
+                          {type}
+                        </Button>
+                      ))}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      <h4 className="font-medium text-foreground mb-3">{selectedWorkType} 분야</h4>
+                      {worksByType.length > 0 ? worksByType.map((work, index) => (
+                        <div key={work.title} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                              {index + 1}
+                            </div>
+                            <div>
+                              <p className="font-medium text-foreground">{work.title}</p>
+                              <p className="text-xs text-muted-foreground">{work.author}</p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-medium text-foreground">{work.title}</p>
-                            <p className="text-xs text-muted-foreground">{work.author}</p>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">중복횟수</span>
+                            <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
+                              <span>★</span> {work.count}
+                            </Badge>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-muted-foreground">중복횟수</span>
-                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-1">
-                            <span>★</span> {work.count}
-                          </Badge>
-                        </div>
-                      </div>
-                    )) : (
-                      <p className="text-muted-foreground text-center py-8">
-                        {selectedWorkType} 분야의 작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
-                        해당 유형의 작품을 태그로 2회 이상 추가해보세요.
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                      )) : (
+                        <p className="text-muted-foreground text-center py-8">
+                          {selectedWorkType} 분야의 작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
+                          해당 유형의 작품을 태그로 추가해보세요.
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              {/* 4. 최근 메모 추가 기록 */}
-              <Card className="border-muted-foreground/20">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Clock className="h-5 w-5" />
-                    최근 메모 추가 기록
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {recentMemos.length > 0 ? recentMemos.map((memo) => (
-                      <div key={memo.id} className="p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-all duration-200">
-                        <div className="flex items-start justify-between mb-2">
-                          <div className="flex-1">
-                            <p className="text-sm text-muted-foreground mb-1">
-                              📄 {memo.documentName}
-                            </p>
-                            <p className="text-sm text-foreground line-clamp-2">{memo.content}</p>
+                {/* 4. 최근 메모 추가 기록 */}
+                <Card className="border-muted-foreground/20">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Clock className="h-5 w-5" />
+                      최근 메모 추가 기록
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {recentMemos.length > 0 ? recentMemos.map((memo) => (
+                        <div key={memo.id} className="p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-all duration-200">
+                          <div className="flex items-start justify-between mb-2">
+                            <div className="flex-1">
+                              <p className="text-sm text-muted-foreground mb-1">
+                                📄 {memo.documentName}
+                              </p>
+                              <p className="text-sm text-foreground line-clamp-2">{memo.content}</p>
+                            </div>
                           </div>
+                          {memo.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-2">
+                              {memo.tags.slice(0, 3).map((tag) => (
+                                <Badge key={tag} variant="secondary" className="text-xs px-2 py-1">
+                                  #{tag}
+                                </Badge>
+                              ))}
+                              {memo.tags.length > 3 && (
+                                <span className="text-xs text-muted-foreground">+{memo.tags.length - 3}개 더</span>
+                              )}
+                            </div>
+                          )}
                         </div>
-                        {memo.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {memo.tags.slice(0, 3).map((tag) => (
-                              <Badge key={tag} variant="secondary" className="text-xs px-2 py-1">
-                                #{tag}
-                              </Badge>
-                            ))}
-                            {memo.tags.length > 3 && (
-                              <span className="text-xs text-muted-foreground">+{memo.tags.length - 3}개 더</span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )) : (
-                      <p className="text-muted-foreground text-center py-8">
-                        메모를 추가하면 최근 활동 기록이 표시됩니다.<br />
-                        문서를 선택하고 메모를 작성해보세요.
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                      )) : (
+                        <p className="text-muted-foreground text-center py-8">
+                          메모를 추가하면 최근 활동 기록이 표시됩니다.<br />
+                          문서를 선택하고 메모를 작성해보세요.
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             </div>
           </div>
