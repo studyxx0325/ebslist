@@ -330,7 +330,6 @@ export const subscribeVideos = (callback: (videos: FirestoreVideo[]) => void) =>
     const videos: FirestoreVideo[] = [];
     snapshot.forEach((doc) => {
       const data = doc.data();
-      console.log("Video data from Firestore:", data); // Debug log
       videos.push({
         id: doc.id,
         url: data.url,
@@ -340,7 +339,6 @@ export const subscribeVideos = (callback: (videos: FirestoreVideo[]) => void) =>
         createdAt: data.createdAt?.toDate() || new Date(),
       });
     });
-    console.log("Final videos array:", videos); // Debug log
     callback(videos);
   });
 };

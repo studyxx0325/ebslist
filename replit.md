@@ -118,7 +118,17 @@ The application uses four main entities:
 - **Dynamic Dashboard**: Replaced all dummy data with real-time statistics from actual folder/memo structure
 - **Welcome State**: Added informative welcome message when no data exists, guiding users to create content
 
-### Memo Input/Output Layout Redesign (Latest)
+### YouTube Video Integration System (Latest)
+- **Video Section Replacement**: Replaced "최근 메모 추가 기록" section with "관련 영상" section featuring YouTube video management
+- **YouTube Integration**: Implemented YouTube oEmbed API for fetching real video titles and thumbnails
+- **Video Management**: Added full CRUD operations for videos with Firestore backend storage
+- **Telegram-style Cards**: Created video preview cards with thumbnails, titles, and hashtag display (max 4 shown)
+- **Hashtag System**: Implemented comprehensive hashtag input/display system with proper validation
+- **Modal Interface**: Added popup modal for viewing all videos with "더보기" functionality
+- **Click-to-Play**: Videos open in new tabs when clicked, with hover animations and external link icons
+- **Delete Functionality**: Added video deletion with confirmation dialogs and toast notifications
+
+### Memo Input/Output Layout Redesign
 - **Toggle Input Form**: Implemented collapsible memo form with "🟣 게시하기" button that slides open/closed
 - **Title Field Added**: Added title input field for memo titles (작품명/소제목)
 - **Field Layout**: Organized input fields in requested order: [제목] - [내용] - [분류 선택] - [해시태그] - [이미지 URL] - [링크 URL]
@@ -126,15 +136,19 @@ The application uses four main entities:
 - **Edit/Delete Functions**: Added ✏️ edit and 🗑️ delete buttons with confirmation dialogs and toast notifications
 - **Chronological Sorting**: Memos display in creation order (위에서 아래로 정렬) as requested
 - **No Timestamps**: Removed all timestamp displays from memo output as requested
+- **Page Title Fix**: Changed memo page header to display actual document name instead of generic "메모" title
 - **Responsive Design**: Maintained mobile/desktop compatibility for all new features
 
 ### Technical Updates
 - Replaced in-memory storage with Firebase Firestore for production-ready data persistence
-- Implemented custom React hooks (useFolders, useDocuments, useMemos, useAllMemos) for Firestore data
+- Implemented custom React hooks (useFolders, useDocuments, useMemos, useAllMemos, useVideos) for Firestore data
 - Added comprehensive error handling and loading states for all Firestore operations
 - Enhanced mobile responsiveness with ChatGPT-style sidebar behavior
 - Integrated real folder names (이감/상상/바탕) for institutional analytics
 - Added memo form with support for title, content, tags, type selection, images, and links
 - Implemented updateMemo and deleteMemo functions in Firestore service layer
+- Added FirestoreVideo schema and complete video management system with real-time synchronization
+- Integrated YouTube oEmbed API for authentic video title fetching
+- Enhanced Dialog components with proper accessibility descriptions
 
 The application follows a monorepo structure with shared TypeScript definitions, making it easy to maintain type safety across the full stack while providing a rich, interactive user experience for literary work analysis and memo management.

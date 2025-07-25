@@ -48,7 +48,6 @@ export default function MemoPage({ folderId, documentId, documentName }: MemoPag
                 <FileText className="w-6 h-6 mr-2 text-primary" />
                 {documentName}
               </h1>
-              <p className="text-muted-foreground">메모를 작성하고 관리하세요</p>
             </div>
           </div>
         </div>
