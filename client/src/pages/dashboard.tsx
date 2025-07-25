@@ -526,7 +526,7 @@ export default function Dashboard() {
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex-1">
                             <p className="text-sm text-muted-foreground mb-1">
-                              📄 {memo.documentName} • {new Date(memo.createdAt).toLocaleString()}
+                              📄 {memo.documentName}
                             </p>
                             <p className="text-sm text-foreground line-clamp-2">{memo.content}</p>
                           </div>
