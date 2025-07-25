@@ -257,7 +257,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-3">
               <BookOpen className="h-6 w-6 text-primary" />
               <Link href="/" className="hover:opacity-80 transition-opacity">
-                <h1 className="text-xl font-bold text-foreground">문학작품 분석</h1>
+                <h1 className="text-xl font-bold text-foreground">EBS 연계</h1>
               </Link>
             </div>
           </div>
