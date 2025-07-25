@@ -206,3 +206,97 @@ export const subscribeAllMemos = (callback: (memos: FirestoreMemo[]) => void) =>
     unsubscribeFunctions.forEach(fn => fn());
   };
 };
+
+// Create sample data for testing dashboard statistics
+export const createSampleData = async (): Promise<void> => {
+  try {
+    // Create folders if they don't exist
+    const folders = ["이감", "상상", "바탕"];
+    const folderIds: Record<string, string> = {};
+    
+    for (const folderName of folders) {
+      const folderId = await createFolder(folderName);
+      folderIds[folderName] = folderId;
+    }
+    
+    // Sample documents for each folder
+    const sampleDocs = {
+      "이감": ["현대시 분석", "고전산문 해석", "비문학 독해"],
+      "상상": ["문학 이론", "작품 비교", "주제 의식"],
+      "바탕": ["언어와 매체", "문법 정리", "화법과 작문"]
+    };
+    
+    // Sample memos data
+    const sampleMemos = [
+      {
+        title: "봄",
+        content: "윤동주의 대표작으로 자연과 시간의 흐름을 다룬 작품이다.",
+        tags: ["윤동주", "현대시", "자연", "시간", "봄"],
+        type: "현대시" as const,
+        images: [],
+        links: []
+      },
+      {
+        title: "운수 좋은 날",
+        content: "현진건의 단편소설로 가난한 삶의 아이러니를 잘 보여준다.",
+        tags: ["현진건", "현대산문", "리얼리즘", "운수좋은날", "아이러니"],
+        type: "현대산문" as const,
+        images: [],
+        links: []
+      },
+      {
+        title: "과학기술과 환경",
+        content: "과학기술의 발달이 환경에 미치는 영향에 대한 글이다.",
+        tags: ["과학기술", "환경", "비문학", "분석", "독해"],
+        type: "비문학" as const,
+        images: [],
+        links: []
+      },
+      {
+        title: "춘향가",
+        content: "조선시대 판소리계 소설의 대표작이다.",
+        tags: ["춘향전", "고전산문", "판소리", "사랑", "신분제"],
+        type: "고전산문" as const,
+        images: [],
+        links: []
+      },
+      {
+        title: "경제 원리",
+        content: "시장경제의 기본 원리와 수요공급법칙을 다룬다.",
+        tags: ["경제", "시장", "수요공급", "비문학", "원리"],
+        type: "비문학" as const,
+        images: [],
+        links: []
+      },
+      {
+        title: "정지용 시 분석",
+        content: "정지용의 시어 선택과 이미지 형성 기법을 분석한다.",
+        tags: ["정지용", "현대시", "이미지", "시어", "기법"],
+        type: "현대시" as const,
+        images: [],
+        links: []
+      }
+    ];
+    
+    // Create documents and memos
+    let memoIndex = 0;
+    for (const [folderName, documentNames] of Object.entries(sampleDocs)) {
+      const folderId = folderIds[folderName];
+      
+      for (const docName of documentNames) {
+        const documentId = await createDocument(folderId, docName);
+        
+        // Add 2 memos per document
+        for (let i = 0; i < 2 && memoIndex < sampleMemos.length; i++) {
+          const memoData = sampleMemos[memoIndex];
+          await createMemo(folderId, documentId, memoData);
+          memoIndex++;
+        }
+      }
+    }
+    
+    console.log("Sample data created successfully!");
+  } catch (error) {
+    console.error("Error creating sample data:", error);
+  }
+};

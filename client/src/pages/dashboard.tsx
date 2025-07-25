@@ -35,13 +35,9 @@ export default function Dashboard() {
     const publisherCounts = folders.reduce((acc, folder) => {
       // Extract publisher from folder name (이감, 상상, 바탕)
       const publisher = folder.name;
-      // Count memos in documents of this folder (simplified approach)
-      const memosInFolder = allMemos.filter(memo => 
-        // This is a simplified filter - in production you'd want to track folder/document relationships
-        memo.tags.some(tag => tag.includes(folder.name)) || 
-        memo.content.includes(folder.name)
-      );
-      const memoCount = memosInFolder.length;
+      // Count memos in this folder by checking documents in documentsMap
+      const documentsInFolder = documentsMap[folder.id] || [];
+      const memoCount = documentsInFolder.length; // Simplified: use document count as memo indicator
       
       if (memoCount > 0) {
         acc[publisher] = memoCount;
