@@ -10,22 +10,31 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <style>
-      /* PWA 환경에서 터치 이벤트 즉시 활성화 */
-      *, *::before, *::after { 
+      /* Replit Preview 환경 모바일 터치 강제 활성화 */
+      * { 
         pointer-events: auto !important; 
         touch-action: manipulation !important; 
       }
       
-      /* Framer Motion 요소들 강제 활성화 */
-      [data-framer-component], [data-framer-motion-animate] {
+      html, body {
+        -webkit-tap-highlight-color: transparent !important;
+        -webkit-touch-callout: none !important;
+        -webkit-user-select: none !important;
+        user-select: none !important;
+        touch-action: manipulation !important;
+        pointer-events: auto !important;
+      }
+      
+      #root {
         pointer-events: auto !important;
         touch-action: manipulation !important;
       }
       
-      /* 사이드바와 오버레이 강제 활성화 */
-      .sidebar-mobile, .fixed {
+      /* 모든 인터랙티브 요소 강제 활성화 */
+      button, input, textarea, select, a, [role="button"], [tabindex] {
         pointer-events: auto !important;
         touch-action: manipulation !important;
+        -webkit-tap-highlight-color: rgba(0,0,0,0.1) !important;
       }
     </style>
   </head>
@@ -35,46 +44,53 @@
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
     <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js" defer></script>
     <script>
-      // PWA와 모바일 환경에서 터치 이벤트 강제 활성화
+      // Replit Preview 환경 모바일 터치 이벤트 강제 활성화
       document.addEventListener('DOMContentLoaded', function() {
-        // 전체 요소에 터치 이벤트 강제 활성화
+        console.log('🚀 Replit Preview 터치 이벤트 활성화 시작');
+        
+        // 즉시 터치 활성화
         function forceEnableTouchEvents() {
-          const allElements = document.querySelectorAll('*');
-          allElements.forEach(el => {
+          // 모든 요소에 터치 활성화
+          document.querySelectorAll('*').forEach(el => {
             el.style.pointerEvents = 'auto';
             el.style.touchAction = 'manipulation';
           });
           
-          // 특별히 버튼과 인터랙티브 요소들
-          const interactiveElements = document.querySelectorAll('button, input, textarea, select, a, [role="button"], [tabindex]');
-          interactiveElements.forEach(el => {
-            el.style.pointerEvents = 'auto';
-            el.style.touchAction = 'manipulation';
-            el.style.position = 'relative';
-            el.style.zIndex = '10';
-          });
+          // HTML, BODY 강제 설정
+          document.documentElement.style.pointerEvents = 'auto';
+          document.documentElement.style.touchAction = 'manipulation';
+          document.body.style.pointerEvents = 'auto';
+          document.body.style.touchAction = 'manipulation';
+          
+          // ROOT 요소 강제 설정
+          const root = document.getElementById('root');
+          if (root) {
+            root.style.pointerEvents = 'auto';
+            root.style.touchAction = 'manipulation';
+          }
         }
         
-        // 초기 실행
+        // 즉시 실행
         forceEnableTouchEvents();
         
-        // DOM 변경 시 다시 실행
+        // 지속적으로 재적용 (100ms마다)
+        setInterval(forceEnableTouchEvents, 100);
+        
+        // DOM 변경 감지 시에도 재적용
         const observer = new MutationObserver(forceEnableTouchEvents);
-        observer.observe(document.body, { childList: true, subtree: true });
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true });
         
-        // Replit 배너 처리
-        setTimeout(() => {
-          const replitBanner = document.querySelector('.replit-ui-toast');
-          if (replitBanner) {
-            replitBanner.style.pointerEvents = 'auto';
-            replitBanner.style.touchAction = 'manipulation';
-          }
-        }, 1000);
-        
-        // 디버깅을 위한 터치 이벤트 로그
+        // 터치 이벤트 디버깅
         document.addEventListener('touchstart', function(e) {
-          console.log('Touch detected on:', e.target);
+          console.log('✅ Touch detected on:', e.target.tagName, e.target.className);
         }, { passive: true });
+        
+        // 클릭 이벤트도 디버깅
+        document.addEventListener('click', function(e) {
+          console.log('✅ Click detected on:', e.target.tagName, e.target.className);
+        }, { passive: true });
+        
+        console.log('✅ Replit Preview 터치 이벤트 활성화 완료');
       });
     </script>
   </body>

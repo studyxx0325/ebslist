@@ -113,6 +113,8 @@ The application uses four main entities:
 - **MutationObserver 활용**: DOM 변경 시 자동으로 터치 이벤트 재활성화하는 스크립트 추가
 - **디버깅 로그 추가**: 터치 이벤트 감지 및 문제 요소 식별을 위한 콘솔 로그 구현
 - **검색창 터치 최적화**: 16px 폰트 크기와 강제 포커스로 iOS 줌 방지 및 터치 반응성 개선
+- **Replit Preview 특화 최적화**: 100ms 간격 지속적 터치 활성화 및 전역 CSS 최우선 적용
+- **React 루트 레벨 터치 리스너**: App.tsx에서 MutationObserver와 터치 이벤트 강제 활성화
 
 ## Recent Changes (January 2025)
 
