@@ -164,9 +164,10 @@ export function SidebarFirestore({
         initial={{ opacity: 0 }}
         animate={{ opacity: isOpen ? 1 : 0 }}
         style={{ 
-          pointerEvents: isOpen ? "auto" : "none",
+          pointerEvents: "auto",
           touchAction: "manipulation",
-          zIndex: 40
+          zIndex: 40,
+          display: isOpen ? "block" : "none"
         }}
         onClick={onClose}
         onTouchStart={(e) => e.stopPropagation()}
@@ -174,7 +175,7 @@ export function SidebarFirestore({
 
       {/* Sidebar */}
       <motion.aside
-        className="fixed z-50 w-80 h-full bg-background border-r border-border sidebar-mobile"
+        className="fixed z-50 w-80 h-full bg-background border-r border-border sidebar-mobile touch-manipulation"
         initial={{ x: -320 }}
         animate={{ x: isOpen ? 0 : -320 }}
         transition={{ 
@@ -182,6 +183,10 @@ export function SidebarFirestore({
           damping: 30, 
           stiffness: 300,
           mass: 0.8
+        }}
+        style={{
+          pointerEvents: "auto",
+          touchAction: "manipulation"
         }}
       >
         <div className="flex flex-col h-full">

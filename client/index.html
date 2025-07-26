@@ -11,9 +11,21 @@
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <style>
       /* PWA 환경에서 터치 이벤트 즉시 활성화 */
-      * { 
+      *, *::before, *::after { 
         pointer-events: auto !important; 
         touch-action: manipulation !important; 
+      }
+      
+      /* Framer Motion 요소들 강제 활성화 */
+      [data-framer-component], [data-framer-motion-animate] {
+        pointer-events: auto !important;
+        touch-action: manipulation !important;
+      }
+      
+      /* 사이드바와 오버레이 강제 활성화 */
+      .sidebar-mobile, .fixed {
+        pointer-events: auto !important;
+        touch-action: manipulation !important;
       }
     </style>
   </head>
@@ -25,10 +37,32 @@
     <script>
       // PWA와 모바일 환경에서 터치 이벤트 강제 활성화
       document.addEventListener('DOMContentLoaded', function() {
-        document.body.style.pointerEvents = 'auto';
-        document.body.style.touchAction = 'manipulation';
+        // 전체 요소에 터치 이벤트 강제 활성화
+        function forceEnableTouchEvents() {
+          const allElements = document.querySelectorAll('*');
+          allElements.forEach(el => {
+            el.style.pointerEvents = 'auto';
+            el.style.touchAction = 'manipulation';
+          });
+          
+          // 특별히 버튼과 인터랙티브 요소들
+          const interactiveElements = document.querySelectorAll('button, input, textarea, select, a, [role="button"], [tabindex]');
+          interactiveElements.forEach(el => {
+            el.style.pointerEvents = 'auto';
+            el.style.touchAction = 'manipulation';
+            el.style.position = 'relative';
+            el.style.zIndex = '10';
+          });
+        }
         
-        // Replit 배너가 터치 이벤트를 차단하지 않도록 설정
+        // 초기 실행
+        forceEnableTouchEvents();
+        
+        // DOM 변경 시 다시 실행
+        const observer = new MutationObserver(forceEnableTouchEvents);
+        observer.observe(document.body, { childList: true, subtree: true });
+        
+        // Replit 배너 처리
         setTimeout(() => {
           const replitBanner = document.querySelector('.replit-ui-toast');
           if (replitBanner) {
@@ -36,6 +70,11 @@
             replitBanner.style.touchAction = 'manipulation';
           }
         }, 1000);
+        
+        // 디버깅을 위한 터치 이벤트 로그
+        document.addEventListener('touchstart', function(e) {
+          console.log('Touch detected on:', e.target);
+        }, { passive: true });
       });
     </script>
   </body>

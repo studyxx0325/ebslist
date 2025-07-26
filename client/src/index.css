@@ -298,8 +298,15 @@
   }
   
   /* 전역 터치 이벤트 강제 활성화 */
-  * {
+  *, *::before, *::after {
     pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+  
+  /* Framer Motion 요소 터치 활성화 */
+  [data-framer-component] {
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
   }
   
   /* 모든 버튼과 인터랙티브 요소에 터치 활성화 */

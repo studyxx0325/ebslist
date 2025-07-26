@@ -273,8 +273,21 @@ export default function Dashboard() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={(e) => { e.preventDefault(); setSidebarOpen(!sidebarOpen); }}
-              onTouchStart={(e) => e.stopPropagation()}
+              onClick={(e) => { 
+                e.preventDefault(); 
+                e.stopPropagation();
+                setSidebarOpen(!sidebarOpen); 
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              style={{
+                pointerEvents: "auto",
+                touchAction: "manipulation",
+                position: "relative",
+                zIndex: 999
+              }}
               className="w-10 h-10 p-0 hover:bg-muted/70 transition-all duration-200 border border-muted-foreground/20 hover:border-muted-foreground/40 touch-manipulation"
             >
               <Menu className="h-5 w-5" />
@@ -313,8 +326,21 @@ export default function Dashboard() {
                 placeholder="작품명, 작가명, 키워드로 검색... (#태그 지원)"
                 value={searchQuery}
                 onChange={(e) => handleSearch(e.target.value)}
-                onTouchStart={(e) => e.stopPropagation()}
-                className="pl-10 pr-4 py-3 text-base rounded-xl border-muted-foreground/20 focus:border-primary search-input-mobile"
+                onTouchStart={(e) => {
+                  e.stopPropagation();
+                  (e.target as HTMLElement).focus();
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  (e.target as HTMLElement).focus();
+                }}
+                style={{
+                  pointerEvents: "auto",
+                  touchAction: "manipulation",
+                  fontSize: "16px",
+                  zIndex: 10
+                }}
+                className="pl-10 pr-4 py-3 text-base rounded-xl border-muted-foreground/20 focus:border-primary search-input-mobile touch-manipulation"
               />
             </div>
 
