@@ -157,26 +157,20 @@ export function SidebarFirestore({
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex lg:static lg:inset-auto lg:flex-none">
+    <>
       {/* Mobile overlay */}
-      <motion.div
-        className="fixed inset-0 bg-black/50 lg:hidden no-pointer-events-override"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isOpen ? 1 : 0 }}
-        onClick={onClose}
-      />
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={onClose}
+        />
+      )}
 
       {/* Sidebar */}
-      <motion.aside
-        className="fixed z-50 w-80 h-full bg-background border-r border-border"
-        initial={{ x: -320 }}
-        animate={{ x: isOpen ? 0 : -320 }}
-        transition={{ 
-          type: "spring", 
-          damping: 30, 
-          stiffness: 300,
-          mass: 0.8
-        }}
+      <aside
+        className={`fixed z-50 w-80 h-full bg-background border-r border-border transition-transform duration-300 ease-in-out ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
       >
         <div className="flex flex-col h-full">
           {/* Header */}
@@ -308,12 +302,7 @@ export function SidebarFirestore({
                     </div>
 
                     {expandedFolders.has(folder.id) && (
-                      <motion.div
-                        className="ml-8 mt-3 space-y-2"
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                      >
+                      <div className="ml-8 mt-3 space-y-2">
                         {/* Add Document Button */}
                         <Dialog open={documentDialogOpen && selectedFolderId === folder.id} onOpenChange={(open) => {
                           setDocumentDialogOpen(open);
@@ -416,7 +405,7 @@ export function SidebarFirestore({
                             </AlertDialog>
                           </div>
                         ))}
-                      </motion.div>
+                      </div>
                     )}
                   </div>
                 ))
@@ -437,7 +426,7 @@ export function SidebarFirestore({
             </Button>
           </div>
         </div>
-      </motion.aside>
-    </div>
+      </aside>
+    </>
   );
 }

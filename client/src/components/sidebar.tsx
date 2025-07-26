@@ -151,24 +151,18 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, o
   return (
     <>
       {/* Overlay */}
-      <motion.div
-        className="fixed inset-0 bg-black/60 z-40 no-pointer-events-override"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isOpen ? 1 : 0 }}
-        onClick={onClose}
-      />
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 z-40"
+          onClick={onClose}
+        />
+      )}
 
       {/* Sidebar */}
-      <motion.aside
-        className="fixed z-50 w-80 h-full bg-background border-r border-border"
-        initial={{ x: -320 }}
-        animate={{ x: isOpen ? 0 : -320 }}
-        transition={{ 
-          type: "spring", 
-          damping: 30, 
-          stiffness: 300,
-          mass: 0.8
-        }}
+      <aside
+        className={`fixed z-50 w-80 h-full bg-background border-r border-border transition-transform duration-300 ease-in-out ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
       >
         <div className="flex flex-col h-full">
           {/* Header */}
@@ -415,7 +409,7 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, o
             </Button>
           </div>
         </div>
-      </motion.aside>
+      </aside>
     </>
   );
 }
