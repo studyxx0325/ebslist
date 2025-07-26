@@ -1,0 +1,48 @@
+/* 모든 요소에 pointer-events 허용 */
+*, *::before, *::after { 
+  pointer-events: auto !important; 
+}
+
+/* 터치 이벤트 차단 방지 */
+.no-pointer-events-override * {
+  pointer-events: auto !important;
+}
+
+/* z-index 문제 해결 */
+.touch-layer {
+  position: relative;
+  z-index: 1;
+}
+
+/* 오버레이 요소가 터치를 차단하지 않도록 */
+.overlay-passthrough {
+  pointer-events: none !important;
+}
+
+.overlay-passthrough * {
+  pointer-events: auto !important;
+}
+
+/* 추가적인 터치 이벤트 보장 */
+.mobile-touch-fix {
+  touch-action: manipulation !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  -khtml-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  pointer-events: auto !important;
+}
+
+/* 전역 터치 이벤트 활성화 */
+html, body, #root {
+  touch-action: manipulation !important;
+  pointer-events: auto !important;
+}
+
+/* 모든 인터랙티브 요소들 */
+button, [role="button"], input, textarea, select, a {
+  touch-action: manipulation !important;
+  pointer-events: auto !important;
+}

@@ -196,8 +196,7 @@
   .touch-manipulation {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    -webkit-user-select: none;
+    /* user-select 제거 - 터치 이벤트 차단 방지 */
   }
   
   /* 모바일에서 활성 상태 표시 */

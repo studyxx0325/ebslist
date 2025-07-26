@@ -152,10 +152,9 @@ export function Sidebar({ isOpen, onClose, selectedDocument, onDocumentSelect, o
     <>
       {/* Overlay */}
       <motion.div
-        className="fixed inset-0 bg-black/60 z-40"
+        className="fixed inset-0 bg-black/60 z-40 no-pointer-events-override"
         initial={{ opacity: 0 }}
         animate={{ opacity: isOpen ? 1 : 0 }}
-        style={{ pointerEvents: isOpen ? "auto" : "none" }}
         onClick={onClose}
       />
 

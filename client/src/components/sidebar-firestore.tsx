@@ -160,10 +160,9 @@ export function SidebarFirestore({
     <div className="fixed inset-0 z-40 flex lg:static lg:inset-auto lg:flex-none">
       {/* Mobile overlay */}
       <motion.div
-        className="fixed inset-0 bg-black/50 lg:hidden"
+        className="fixed inset-0 bg-black/50 lg:hidden no-pointer-events-override"
         initial={{ opacity: 0 }}
         animate={{ opacity: isOpen ? 1 : 0 }}
-        style={{ pointerEvents: isOpen ? "auto" : "none" }}
         onClick={onClose}
       />
 
