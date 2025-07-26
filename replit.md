@@ -101,6 +101,21 @@ The application uses four main entities:
 
 ## Recent Changes (January 2025)
 
+### Netlify Deployment Configuration (Latest)
+- **Build Script Optimization**: Fixed Netlify 404 errors by creating `build-netlify.sh` that moves build output from `dist/public/` to `dist/` root
+- **File Structure Correction**: Ensured `index.html`, `_redirects`, and assets are correctly positioned for Netlify deployment
+- **Production Configuration**: Added Node.js version specification and proper SPA routing rules in `netlify.toml`
+- **Deployment Verification**: Added build script validation to confirm all required files are present after build
+
+### iPhone-Style Password Protection (Latest)
+- **Password Lock Screen**: Implemented iPhone keypad-style authentication with password "202611"
+- **Session-Based Security**: Added sessionStorage-based authentication state management
+- **Mobile Touch Optimization**: Enhanced all interactive elements with `touch-manipulation` and iOS-specific optimizations
+- **Visual Design**: Created gradient background with lock icon and animated password dots
+- **Error Handling**: Added shake animation and error messages for incorrect password attempts
+
+## Recent Changes (January 2025)
+
 ### Firebase/Firestore Integration (Latest)
 - **Firebase SDK Integration**: Installed Firebase SDK and configured Firestore with provided firebaseConfig
 - **Firestore Data Structure**: Implemented hierarchical structure: folders > documents > memos with real-time subscriptions
