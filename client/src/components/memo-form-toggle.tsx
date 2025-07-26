@@ -157,8 +157,6 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                     placeholder="작품명 또는 소제목을 입력하세요"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    onTouchStart={(e) => e.stopPropagation()}
-                    className="search-input-mobile"
                   />
                 </div>
 
@@ -180,8 +178,6 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                           placeholder="작가명을 입력하세요"
                           value={author}
                           onChange={(e) => setAuthor(e.target.value)}
-                          onTouchStart={(e) => e.stopPropagation()}
-                          className="search-input-mobile"
                         />
                       </div>
                     </motion.div>
@@ -197,8 +193,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                     placeholder="메모 내용을 입력하세요..."
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    onTouchStart={(e) => e.stopPropagation()}
-                    className="min-h-[120px] resize-none search-input-mobile"
+                    className="min-h-[120px] resize-none"
                   />
                 </div>
 
@@ -232,8 +227,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       value={newTag}
                       onChange={(e) => setNewTag(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
-                      onTouchStart={(e) => e.stopPropagation()}
-                      className="flex-1 search-input-mobile"
+                      className="flex-1"
                     />
                     <Button 
                       size="sm" 
@@ -274,8 +268,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       value={newImage}
                       onChange={(e) => setNewImage(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addImage())}
-                      onTouchStart={(e) => e.stopPropagation()}
-                      className="flex-1 search-input-mobile"
+                      className="flex-1"
                     />
                     <Button 
                       size="sm" 
@@ -315,8 +308,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       value={newLink}
                       onChange={(e) => setNewLink(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLink())}
-                      onTouchStart={(e) => e.stopPropagation()}
-                      className="flex-1 search-input-mobile"
+                      className="flex-1"
                     />
                     <Button 
                       size="sm" 

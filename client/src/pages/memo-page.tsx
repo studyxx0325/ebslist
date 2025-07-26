@@ -74,7 +74,7 @@ export default function MemoPage({ folderId, documentId }: MemoPageProps) {
   };
 
   return (
-    <div className="mobile-viewport-fix bg-background">
+    <div className="min-h-screen bg-background">
       {/* Sidebar */}
       <SidebarFirestore 
         isOpen={sidebarOpen} 
@@ -112,9 +112,8 @@ export default function MemoPage({ folderId, documentId }: MemoPageProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={(e) => { e.preventDefault(); setSidebarOpen(!sidebarOpen); }}
-                onTouchStart={(e) => e.stopPropagation()}
-                className="hover:bg-muted touch-manipulation"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="hover:bg-muted"
               >
                 <Menu className="w-5 h-5" />
               </Button>
@@ -130,7 +129,7 @@ export default function MemoPage({ folderId, documentId }: MemoPageProps) {
         </div>
 
         {/* Content */}
-        <div className="p-6 scroll-container">
+        <div className="p-6">
           {/* Memo Form */}
           <MemoFormToggle
             folderId={folderId}

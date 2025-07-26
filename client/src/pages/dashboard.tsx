@@ -257,7 +257,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="flex mobile-viewport-fix overflow-hidden bg-background">
+    <div className="flex h-screen overflow-hidden bg-background">
       <SidebarFirestore
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -273,22 +273,8 @@ export default function Dashboard() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={(e) => { 
-                e.preventDefault(); 
-                e.stopPropagation();
-                setSidebarOpen(!sidebarOpen); 
-              }}
-              onTouchStart={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              style={{
-                pointerEvents: "auto",
-                touchAction: "manipulation",
-                position: "relative",
-                zIndex: 999
-              }}
-              className="w-10 h-10 p-0 hover:bg-muted/70 transition-all duration-200 border border-muted-foreground/20 hover:border-muted-foreground/40 touch-manipulation"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="w-10 h-10 p-0 hover:bg-muted/70 transition-all duration-200 border border-muted-foreground/20 hover:border-muted-foreground/40"
             >
               <Menu className="h-5 w-5" />
             </Button>
@@ -320,27 +306,13 @@ export default function Dashboard() {
             )}
             {/* Search Section */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4 pointer-events-none" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 type="text"
                 placeholder="작품명, 작가명, 키워드로 검색... (#태그 지원)"
                 value={searchQuery}
                 onChange={(e) => handleSearch(e.target.value)}
-                onTouchStart={(e) => {
-                  e.stopPropagation();
-                  (e.target as HTMLElement).focus();
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  (e.target as HTMLElement).focus();
-                }}
-                style={{
-                  pointerEvents: "auto",
-                  touchAction: "manipulation",
-                  fontSize: "16px",
-                  zIndex: 10
-                }}
-                className="pl-10 pr-4 py-3 text-base rounded-xl border-muted-foreground/20 focus:border-primary search-input-mobile touch-manipulation"
+                className="pl-10 pr-4 py-3 text-base rounded-xl border-muted-foreground/20 focus:border-primary"
               />
             </div>
 

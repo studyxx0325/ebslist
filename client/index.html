@@ -2,96 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#6366f1" />
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
-    <style>
-      /* Replit Preview 환경 모바일 터치 강제 활성화 */
-      * { 
-        pointer-events: auto !important; 
-        touch-action: manipulation !important; 
-      }
-      
-      html, body {
-        -webkit-tap-highlight-color: transparent !important;
-        -webkit-touch-callout: none !important;
-        -webkit-user-select: none !important;
-        user-select: none !important;
-        touch-action: manipulation !important;
-        pointer-events: auto !important;
-      }
-      
-      #root {
-        pointer-events: auto !important;
-        touch-action: manipulation !important;
-      }
-      
-      /* 모든 인터랙티브 요소 강제 활성화 */
-      button, input, textarea, select, a, [role="button"], [tabindex] {
-        pointer-events: auto !important;
-        touch-action: manipulation !important;
-        -webkit-tap-highlight-color: rgba(0,0,0,0.1) !important;
-      }
-    </style>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
-    <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js" defer></script>
-    <script>
-      // Replit Preview 환경 모바일 터치 이벤트 강제 활성화
-      document.addEventListener('DOMContentLoaded', function() {
-        console.log('🚀 Replit Preview 터치 이벤트 활성화 시작');
-        
-        // 즉시 터치 활성화
-        function forceEnableTouchEvents() {
-          // 모든 요소에 터치 활성화
-          document.querySelectorAll('*').forEach(el => {
-            el.style.pointerEvents = 'auto';
-            el.style.touchAction = 'manipulation';
-          });
-          
-          // HTML, BODY 강제 설정
-          document.documentElement.style.pointerEvents = 'auto';
-          document.documentElement.style.touchAction = 'manipulation';
-          document.body.style.pointerEvents = 'auto';
-          document.body.style.touchAction = 'manipulation';
-          
-          // ROOT 요소 강제 설정
-          const root = document.getElementById('root');
-          if (root) {
-            root.style.pointerEvents = 'auto';
-            root.style.touchAction = 'manipulation';
-          }
-        }
-        
-        // 즉시 실행
-        forceEnableTouchEvents();
-        
-        // 지속적으로 재적용 (100ms마다)
-        setInterval(forceEnableTouchEvents, 100);
-        
-        // DOM 변경 감지 시에도 재적용
-        const observer = new MutationObserver(forceEnableTouchEvents);
-        observer.observe(document.body, { childList: true, subtree: true, attributes: true });
-        
-        // 터치 이벤트 디버깅
-        document.addEventListener('touchstart', function(e) {
-          console.log('✅ Touch detected on:', e.target.tagName, e.target.className);
-        }, { passive: true });
-        
-        // 클릭 이벤트도 디버깅
-        document.addEventListener('click', function(e) {
-          console.log('✅ Click detected on:', e.target.tagName, e.target.className);
-        }, { passive: true });
-        
-        console.log('✅ Replit Preview 터치 이벤트 활성화 완료');
-      });
-    </script>
+    <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>
   </body>
 </html>

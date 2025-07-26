@@ -163,19 +163,13 @@ export function SidebarFirestore({
         className="fixed inset-0 bg-black/50 lg:hidden"
         initial={{ opacity: 0 }}
         animate={{ opacity: isOpen ? 1 : 0 }}
-        style={{ 
-          pointerEvents: "auto",
-          touchAction: "manipulation",
-          zIndex: 40,
-          display: isOpen ? "block" : "none"
-        }}
+        style={{ pointerEvents: isOpen ? "auto" : "none" }}
         onClick={onClose}
-        onTouchStart={(e) => e.stopPropagation()}
       />
 
       {/* Sidebar */}
       <motion.aside
-        className="fixed z-50 w-80 h-full bg-background border-r border-border sidebar-mobile touch-manipulation"
+        className="fixed z-50 w-80 h-full bg-background border-r border-border"
         initial={{ x: -320 }}
         animate={{ x: isOpen ? 0 : -320 }}
         transition={{ 
@@ -183,10 +177,6 @@ export function SidebarFirestore({
           damping: 30, 
           stiffness: 300,
           mass: 0.8
-        }}
-        style={{
-          pointerEvents: "auto",
-          touchAction: "manipulation"
         }}
       >
         <div className="flex flex-col h-full">
@@ -206,9 +196,8 @@ export function SidebarFirestore({
             <Button
               variant="ghost"
               size="icon"
-              className="modern-button touch-manipulation"
-              onClick={(e) => { e.preventDefault(); onClose(); }}
-              onTouchStart={(e) => e.stopPropagation()}
+              className="modern-button"
+              onClick={onClose}
             >
               <X size={18} />
             </Button>
@@ -265,9 +254,8 @@ export function SidebarFirestore({
                     <div className="flex items-center">
                       <Button
                         variant="ghost"
-                        className="flex-1 justify-start p-4 h-auto text-base rounded-xl hover:bg-muted transition-all duration-200 touch-manipulation"
-                        onClick={(e) => { e.preventDefault(); toggleFolder(folder.id); }}
-                        onTouchStart={(e) => e.stopPropagation()}
+                        className="flex-1 justify-start p-4 h-auto text-base rounded-xl hover:bg-muted transition-all duration-200"
+                        onClick={() => toggleFolder(folder.id)}
                       >
                         <ChevronRight
                           size={18}
@@ -379,17 +367,15 @@ export function SidebarFirestore({
                             <Button
                               variant="ghost"
                               size="sm"
-                              className={`flex-1 justify-start text-sm py-2.5 px-3 rounded-lg transition-all duration-200 touch-manipulation ${
+                              className={`flex-1 justify-start text-sm py-2.5 px-3 rounded-lg transition-all duration-200 ${
                                 selectedDocument === document.id
                                   ? "bg-primary/10 text-primary font-medium"
                                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                               }`}
-                              onClick={(e) => {
-                                e.preventDefault();
+                              onClick={() => {
                                 setLocation(`/memos/${folder.id}/${document.id}`);
                                 onDocumentSelect(document.id, document.name, folder.id);
                               }}
-                              onTouchStart={(e) => e.stopPropagation()}
                             >
                               <File size={14} className="mr-2" />
                               {document.name}
