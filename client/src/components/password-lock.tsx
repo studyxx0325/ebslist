@@ -92,40 +92,42 @@ export function PasswordLock({ onUnlock }: PasswordLockProps) {
         </motion.div>
 
         {/* iPhone-style Keypad */}
-        <div className="grid grid-cols-3 gap-4 max-w-xs mx-auto">
-          {keypadNumbers.flat().map((num, index) => {
-            if (num === "") {
-              return <div key={index} className="h-16" />;
-            }
-            
-            if (num === "delete") {
+        <div className="w-full flex justify-center">
+          <div className="grid grid-cols-3 gap-4 w-fit">
+            {keypadNumbers.flat().map((num, index) => {
+              if (num === "") {
+                return <div key={index} className="h-16 w-16" />;
+              }
+              
+              if (num === "delete") {
+                return (
+                  <Button
+                    key={index}
+                    variant="ghost"
+                    className="h-16 w-16 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center touch-manipulation"
+                    onClick={() => handleNumberPress(num)}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    type="button"
+                  >
+                    <Delete className="w-6 h-6 text-gray-600 dark:text-gray-300" />
+                  </Button>
+                );
+              }
+
               return (
                 <Button
                   key={index}
                   variant="ghost"
-                  className="h-16 w-16 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center touch-manipulation"
+                  className="h-16 w-16 rounded-full bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-600 text-2xl font-medium text-gray-800 dark:text-gray-200 touch-manipulation flex items-center justify-center"
                   onClick={() => handleNumberPress(num)}
                   onTouchStart={(e) => e.stopPropagation()}
                   type="button"
                 >
-                  <Delete className="w-6 h-6 text-gray-600 dark:text-gray-300" />
+                  {num}
                 </Button>
               );
-            }
-
-            return (
-              <Button
-                key={index}
-                variant="ghost"
-                className="h-16 w-16 rounded-full bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-600 text-2xl font-medium text-gray-800 dark:text-gray-200 touch-manipulation"
-                onClick={() => handleNumberPress(num)}
-                onTouchStart={(e) => e.stopPropagation()}
-                type="button"
-              >
-                {num}
-              </Button>
-            );
-          })}
+            })}
+          </div>
         </div>
 
         {/* Error Message */}
