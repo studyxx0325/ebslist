@@ -197,7 +197,7 @@ export function SidebarFirestore({
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-6 mobile-touch-fix" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
             {/* Create Folder Button */}
             <Dialog>
               <DialogTrigger asChild>

@@ -28,7 +28,7 @@ export function VideosModal({ isOpen, onClose }: VideosModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden">
+      <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden mobile-touch-fix">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             전체 관련 영상
@@ -46,7 +46,7 @@ export function VideosModal({ isOpen, onClose }: VideosModalProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="overflow-y-auto">
+        <div className="overflow-y-auto mobile-touch-fix" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
           {showForm && (
             <div className="mb-6 p-4 bg-muted/30 rounded-lg">
               <VideoForm 
