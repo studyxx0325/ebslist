@@ -51,7 +51,7 @@ export const useDocuments = (folderId: string | null) => {
 };
 
 // Hook for memos in a document
-export const useMemos = (folderId: string | null, documentId: string | null) => {
+export const useMemos = (folderId: string | null, documentId: string | null, refreshKey?: number) => {
   const [memos, setMemos] = useState<FirestoreMemo[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -62,13 +62,15 @@ export const useMemos = (folderId: string | null, documentId: string | null) => 
       return;
     }
 
+    setLoading(true); // refreshKey가 변경될 때마다 로딩 상태 재설정
+    
     const unsubscribe = subscribeMemos(folderId, documentId, (memos) => {
       setMemos(memos);
       setLoading(false);
     });
 
     return unsubscribe;
-  }, [folderId, documentId]);
+  }, [folderId, documentId, refreshKey]);
 
   return { memos, loading };
 };

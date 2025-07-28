@@ -16,7 +16,7 @@ interface MemoPageProps {
 export default function MemoPage({ folderId, documentId }: MemoPageProps) {
   const [, setLocation] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { memos, loading } = useMemos(folderId, documentId);
+  const { memos, loading } = useMemos(folderId, documentId, refreshKey);
   const { folders } = useFolders();
   const { documents } = useDocuments(folderId);
   const [refreshKey, setRefreshKey] = useState(0);

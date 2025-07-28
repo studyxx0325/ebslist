@@ -156,7 +156,17 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
       });
 
       setIsEditing(false);
+      
       onMemoUpdated();
+      
+      // 강제 리렌더링을 위해 컴포넌트 상태를 업데이트
+      setEditTitle(editTitle);
+      setEditContent(cleanContent.trim());
+      setEditTags([...editTags]);
+      setEditType(editType);
+      setEditAuthor(isLiteraryWork ? editAuthor.trim() : "");
+      setEditImages([...editImages]);
+      setEditLinks([...editLinks]);
       
       toast({
         title: "메모가 수정되었습니다",
