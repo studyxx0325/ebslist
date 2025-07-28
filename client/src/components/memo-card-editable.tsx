@@ -260,7 +260,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                             boldElement = currentNode as HTMLElement;
                             break;
                           }
-                          currentNode = currentNode.parentNode;
+                          currentNode = currentNode.parentNode as Node | null;
                         }
                         
                         if (hasBold && boldElement) {
@@ -329,7 +329,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                             italicElement = currentNode as HTMLElement;
                             break;
                           }
-                          currentNode = currentNode.parentNode;
+                          currentNode = currentNode.parentNode as Node | null;
                         }
                         
                         if (hasItalic && italicElement) {
@@ -397,7 +397,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                             underlineElement = currentNode as HTMLElement;
                             break;
                           }
-                          currentNode = currentNode.parentNode;
+                          currentNode = currentNode.parentNode as Node | null;
                         }
                         
                         if (hasUnderline && underlineElement) {

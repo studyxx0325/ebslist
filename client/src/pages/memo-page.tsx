@@ -16,11 +16,11 @@ interface MemoPageProps {
 export default function MemoPage({ folderId, documentId }: MemoPageProps) {
   const [, setLocation] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [highlightedMemoId, setHighlightedMemoId] = useState<string | null>(null);
   const { memos, loading } = useMemos(folderId, documentId, refreshKey);
   const { folders } = useFolders();
   const { documents } = useDocuments(folderId);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [highlightedMemoId, setHighlightedMemoId] = useState<string | null>(null);
   const isMobile = useIsMobile();
   const memoRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
