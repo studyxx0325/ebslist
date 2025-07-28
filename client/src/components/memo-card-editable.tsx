@@ -233,14 +233,33 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                       const selectedText = range.toString();
                       
                       if (selectedText) {
-                        const parentElement = range.commonAncestorContainer.parentElement;
-                        const isBold = parentElement?.tagName === 'STRONG' || 
-                                     parentElement?.style.fontWeight === 'bold';
+                        // 선택된 텍스트의 부모 요소들을 확인하여 Bold 태그가 있는지 검사
+                        let currentNode = range.startContainer;
+                        let hasBold = false;
+                        let boldElement = null;
                         
-                        if (isBold && parentElement?.tagName === 'STRONG') {
-                          // Bold 해제
-                          const textNode = document.createTextNode(selectedText);
-                          parentElement.parentNode?.replaceChild(textNode, parentElement);
+                        // 텍스트 노드인 경우 부모 요소부터 시작
+                        if (currentNode.nodeType === Node.TEXT_NODE) {
+                          currentNode = currentNode.parentNode;
+                        }
+                        
+                        // 상위 요소들을 탐색하여 STRONG 태그 찾기
+                        while (currentNode && currentNode !== editorRef.current) {
+                          if (currentNode.nodeName === 'STRONG') {
+                            hasBold = true;
+                            boldElement = currentNode as HTMLElement;
+                            break;
+                          }
+                          currentNode = currentNode.parentNode;
+                        }
+                        
+                        if (hasBold && boldElement) {
+                          // Bold 해제 - 내용만 추출하여 대체
+                          const fragment = document.createDocumentFragment();
+                          while (boldElement.firstChild) {
+                            fragment.appendChild(boldElement.firstChild);
+                          }
+                          boldElement.parentNode?.replaceChild(fragment, boldElement);
                         } else {
                           // Bold 적용
                           const strongElement = document.createElement('strong');
@@ -283,14 +302,33 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                       const selectedText = range.toString();
                       
                       if (selectedText) {
-                        const parentElement = range.commonAncestorContainer.parentElement;
-                        const isItalic = parentElement?.tagName === 'EM' || 
-                                       parentElement?.style.fontStyle === 'italic';
+                        // 선택된 텍스트의 부모 요소들을 확인하여 Italic 태그가 있는지 검사
+                        let currentNode = range.startContainer;
+                        let hasItalic = false;
+                        let italicElement = null;
                         
-                        if (isItalic && parentElement?.tagName === 'EM') {
-                          // Italic 해제
-                          const textNode = document.createTextNode(selectedText);
-                          parentElement.parentNode?.replaceChild(textNode, parentElement);
+                        // 텍스트 노드인 경우 부모 요소부터 시작
+                        if (currentNode.nodeType === Node.TEXT_NODE) {
+                          currentNode = currentNode.parentNode;
+                        }
+                        
+                        // 상위 요소들을 탐색하여 EM 태그 찾기
+                        while (currentNode && currentNode !== editorRef.current) {
+                          if (currentNode.nodeName === 'EM') {
+                            hasItalic = true;
+                            italicElement = currentNode as HTMLElement;
+                            break;
+                          }
+                          currentNode = currentNode.parentNode;
+                        }
+                        
+                        if (hasItalic && italicElement) {
+                          // Italic 해제 - 내용만 추출하여 대체
+                          const fragment = document.createDocumentFragment();
+                          while (italicElement.firstChild) {
+                            fragment.appendChild(italicElement.firstChild);
+                          }
+                          italicElement.parentNode?.replaceChild(fragment, italicElement);
                         } else {
                           // Italic 적용
                           const emElement = document.createElement('em');
@@ -332,14 +370,33 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                       const selectedText = range.toString();
                       
                       if (selectedText) {
-                        const parentElement = range.commonAncestorContainer.parentElement;
-                        const isUnderline = parentElement?.tagName === 'U' || 
-                                          parentElement?.style.textDecoration === 'underline';
+                        // 선택된 텍스트의 부모 요소들을 확인하여 Underline 태그가 있는지 검사
+                        let currentNode = range.startContainer;
+                        let hasUnderline = false;
+                        let underlineElement = null;
                         
-                        if (isUnderline && parentElement?.tagName === 'U') {
-                          // Underline 해제
-                          const textNode = document.createTextNode(selectedText);
-                          parentElement.parentNode?.replaceChild(textNode, parentElement);
+                        // 텍스트 노드인 경우 부모 요소부터 시작
+                        if (currentNode.nodeType === Node.TEXT_NODE) {
+                          currentNode = currentNode.parentNode;
+                        }
+                        
+                        // 상위 요소들을 탐색하여 U 태그 찾기
+                        while (currentNode && currentNode !== editorRef.current) {
+                          if (currentNode.nodeName === 'U') {
+                            hasUnderline = true;
+                            underlineElement = currentNode as HTMLElement;
+                            break;
+                          }
+                          currentNode = currentNode.parentNode;
+                        }
+                        
+                        if (hasUnderline && underlineElement) {
+                          // Underline 해제 - 내용만 추출하여 대체
+                          const fragment = document.createDocumentFragment();
+                          while (underlineElement.firstChild) {
+                            fragment.appendChild(underlineElement.firstChild);
+                          }
+                          underlineElement.parentNode?.replaceChild(fragment, underlineElement);
                         } else {
                           // Underline 적용
                           const uElement = document.createElement('u');
