@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,7 +30,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
   const [newLink, setNewLink] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
 
   // 문학 작품 여부 확인
   const isLiteraryWork = type !== "비문학";
@@ -68,8 +68,16 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
     setLinks(links.filter(link => link !== linkToRemove));
   };
 
+  // contentEditable 내용을 동기화
+  useEffect(() => {
+    if (editorRef.current && content !== editorRef.current.innerHTML) {
+      editorRef.current.innerHTML = content;
+    }
+  }, [content]);
+
   const handleSubmit = async () => {
-    if (!content.trim()) {
+    const textContent = editorRef.current?.textContent?.trim() || "";
+    if (!textContent) {
       toast({
         title: "내용을 입력하세요",
         description: "메모 내용이 필요합니다.",
@@ -82,7 +90,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
     try {
       const memoData: any = {
         title: title.trim(),
-        content: content.trim(),
+        content: editorRef.current?.innerHTML || "",
         tags: tags || [],
         type: type || "비문학",
         images: images || [],
@@ -100,6 +108,9 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
       // Reset form
       setTitle("");
       setContent("");
+      if (editorRef.current) {
+        editorRef.current.innerHTML = "";
+      }
       setTags([]);
       setType("비문학");
       setAuthor(""); // 작가 필드 초기화
@@ -215,23 +226,41 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        if (textareaRef.current) {
-                          const textarea = textareaRef.current;
-                          const start = textarea.selectionStart;
-                          const end = textarea.selectionEnd;
-                          const selectedText = content.substring(start, end);
-                          const beforeText = content.substring(0, start);
-                          const afterText = content.substring(end);
-                          
-                          if (selectedText) {
-                            setContent(beforeText + `**${selectedText}**` + afterText);
-                          } else {
-                            setContent(beforeText + `****` + afterText);
-                            setTimeout(() => {
-                              textarea.focus();
-                              textarea.setSelectionRange(start + 2, start + 2);
-                            }, 0);
+                        if (editorRef.current) {
+                          const selection = window.getSelection();
+                          if (selection && selection.rangeCount > 0) {
+                            const range = selection.getRangeAt(0);
+                            const selectedText = range.toString();
+                            
+                            if (selectedText) {
+                              // 선택된 텍스트가 이미 bold인지 확인
+                              const parentElement = range.commonAncestorContainer.parentElement;
+                              const isBold = parentElement?.tagName === 'STRONG' || 
+                                           parentElement?.style.fontWeight === 'bold' ||
+                                           window.getComputedStyle(parentElement || document.body).fontWeight === 'bold';
+                              
+                              if (isBold && parentElement?.tagName === 'STRONG') {
+                                // Bold 해제: <strong> 태그 제거
+                                const textNode = document.createTextNode(selectedText);
+                                parentElement.parentNode?.replaceChild(textNode, parentElement);
+                              } else {
+                                // Bold 적용: <strong> 태그로 감싸기
+                                const strongElement = document.createElement('strong');
+                                try {
+                                  range.surroundContents(strongElement);
+                                } catch (e) {
+                                  // 범위가 복잡한 경우 내용을 추출하여 처리
+                                  strongElement.textContent = selectedText;
+                                  range.deleteContents();
+                                  range.insertNode(strongElement);
+                                }
+                              }
+                              
+                              // content state 업데이트
+                              setContent(editorRef.current.innerHTML);
+                            }
                           }
+                          editorRef.current.focus();
                         }
                       }}
                       className="px-3 py-1 h-8 touch-manipulation"
@@ -244,23 +273,37 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        if (textareaRef.current) {
-                          const textarea = textareaRef.current;
-                          const start = textarea.selectionStart;
-                          const end = textarea.selectionEnd;
-                          const selectedText = content.substring(start, end);
-                          const beforeText = content.substring(0, start);
-                          const afterText = content.substring(end);
-                          
-                          if (selectedText) {
-                            setContent(beforeText + `*${selectedText}*` + afterText);
-                          } else {
-                            setContent(beforeText + `**` + afterText);
-                            setTimeout(() => {
-                              textarea.focus();
-                              textarea.setSelectionRange(start + 1, start + 1);
-                            }, 0);
+                        if (editorRef.current) {
+                          const selection = window.getSelection();
+                          if (selection && selection.rangeCount > 0) {
+                            const range = selection.getRangeAt(0);
+                            const selectedText = range.toString();
+                            
+                            if (selectedText) {
+                              const parentElement = range.commonAncestorContainer.parentElement;
+                              const isItalic = parentElement?.tagName === 'EM' || 
+                                             parentElement?.style.fontStyle === 'italic';
+                              
+                              if (isItalic && parentElement?.tagName === 'EM') {
+                                // Italic 해제
+                                const textNode = document.createTextNode(selectedText);
+                                parentElement.parentNode?.replaceChild(textNode, parentElement);
+                              } else {
+                                // Italic 적용
+                                const emElement = document.createElement('em');
+                                try {
+                                  range.surroundContents(emElement);
+                                } catch (e) {
+                                  emElement.textContent = selectedText;
+                                  range.deleteContents();
+                                  range.insertNode(emElement);
+                                }
+                              }
+                              
+                              setContent(editorRef.current.innerHTML);
+                            }
                           }
+                          editorRef.current.focus();
                         }
                       }}
                       className="px-3 py-1 h-8 touch-manipulation"
@@ -273,23 +316,37 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        if (textareaRef.current) {
-                          const textarea = textareaRef.current;
-                          const start = textarea.selectionStart;
-                          const end = textarea.selectionEnd;
-                          const selectedText = content.substring(start, end);
-                          const beforeText = content.substring(0, start);
-                          const afterText = content.substring(end);
-                          
-                          if (selectedText) {
-                            setContent(beforeText + `<u>${selectedText}</u>` + afterText);
-                          } else {
-                            setContent(beforeText + `<u></u>` + afterText);
-                            setTimeout(() => {
-                              textarea.focus();
-                              textarea.setSelectionRange(start + 3, start + 3);
-                            }, 0);
+                        if (editorRef.current) {
+                          const selection = window.getSelection();
+                          if (selection && selection.rangeCount > 0) {
+                            const range = selection.getRangeAt(0);
+                            const selectedText = range.toString();
+                            
+                            if (selectedText) {
+                              const parentElement = range.commonAncestorContainer.parentElement;
+                              const isUnderline = parentElement?.tagName === 'U' || 
+                                                parentElement?.style.textDecoration === 'underline';
+                              
+                              if (isUnderline && parentElement?.tagName === 'U') {
+                                // Underline 해제
+                                const textNode = document.createTextNode(selectedText);
+                                parentElement.parentNode?.replaceChild(textNode, parentElement);
+                              } else {
+                                // Underline 적용
+                                const uElement = document.createElement('u');
+                                try {
+                                  range.surroundContents(uElement);
+                                } catch (e) {
+                                  uElement.textContent = selectedText;
+                                  range.deleteContents();
+                                  range.insertNode(uElement);
+                                }
+                              }
+                              
+                              setContent(editorRef.current.innerHTML);
+                            }
                           }
+                          editorRef.current.focus();
                         }
                       }}
                       className="px-3 py-1 h-8 touch-manipulation"
@@ -299,12 +356,28 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                     </Button>
                   </div>
                   
-                  <Textarea
-                    ref={textareaRef}
-                    placeholder="메모 내용을 입력하세요..."
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    className="min-h-[200px] resize-none text-base leading-relaxed"
+                  <div
+                    ref={editorRef}
+                    contentEditable
+                    suppressContentEditableWarning={true}
+                    onInput={(e) => {
+                      const target = e.target as HTMLDivElement;
+                      setContent(target.innerHTML);
+                    }}
+                    onPaste={(e) => {
+                      e.preventDefault();
+                      const text = e.clipboardData.getData('text/plain');
+                      document.execCommand('insertText', false, text);
+                    }}
+                    className="min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-base leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 touch-manipulation"
+                    style={{
+                      minHeight: '200px',
+                      maxHeight: '400px',
+                      overflowY: 'auto',
+                      wordWrap: 'break-word',
+                      whiteSpace: 'pre-wrap'
+                    }}
+                    data-placeholder="메모 내용을 입력하세요..."
                   />
                 </div>
 

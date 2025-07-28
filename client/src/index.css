@@ -234,3 +234,28 @@
     -ms-text-size-adjust: 100%;
   }
 }
+
+/* ContentEditable placeholder styling */
+[contenteditable][data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+  display: block;
+}
+
+[contenteditable]:focus {
+  outline: none;
+}
+
+/* Rich text editor styling */
+[contenteditable] strong {
+  font-weight: bold;
+}
+
+[contenteditable] em {
+  font-style: italic;
+}
+
+[contenteditable] u {
+  text-decoration: underline;
+}
