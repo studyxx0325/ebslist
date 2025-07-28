@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Hash, X, Edit, Trash2, ExternalLink, Image as ImageIcon } from "lucide-react";
+import { Hash, X, Edit, Trash2, ExternalLink, Image as ImageIcon, Bold, Italic, Underline } from "lucide-react";
 import { updateMemo, deleteMemo } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
 import type { FirestoreMemo } from "@shared/schema";
@@ -34,6 +34,16 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const { toast } = useToast();
+  
+  // contentEditable ref 추가
+  const editorRef = useRef<HTMLDivElement>(null);
+  
+  // contentEditable 내용을 동기화
+  useEffect(() => {
+    if (editorRef.current && editContent !== editorRef.current.textContent) {
+      editorRef.current.textContent = editContent;
+    }
+  }, [editContent]);
 
   // 문학 작품 여부 확인
   const isLiteraryWork = editType !== "비문학";
@@ -101,9 +111,12 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
 
     setIsUpdating(true);
     try {
+      // HTML 태그를 제거하고 텍스트만 저장
+      const cleanContent = editorRef.current?.textContent || editorRef.current?.innerText || editContent;
+      
       await updateMemo(folderId, documentId, memo.id, {
         title: editTitle.trim(),
-        content: editContent.trim(),
+        content: cleanContent.trim(),
         tags: editTags,
         type: editType,
         author: isLiteraryWork ? editAuthor.trim() : undefined, // 문학 작품인 경우에만 작가 정보 포함
@@ -169,16 +182,229 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
             />
           </div>
 
-          {/* Content Input */}
+          {/* Content Input with Rich Text Editor */}
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">
               내용
             </label>
-            <Textarea
-              placeholder="메모 내용을 입력하세요..."
-              value={editContent}
-              onChange={(e) => setEditContent(e.target.value)}
-              className="min-h-[120px] text-base resize-none"
+            
+            {/* Formatting Buttons */}
+            <div className="flex items-center gap-1 mb-2 p-2 border border-input rounded-md bg-muted/30">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (editorRef.current) {
+                    const selection = window.getSelection();
+                    if (selection && selection.rangeCount > 0) {
+                      const range = selection.getRangeAt(0);
+                      const selectedText = range.toString();
+                      
+                      if (selectedText) {
+                        const parentElement = range.commonAncestorContainer.parentElement;
+                        const isBold = parentElement?.tagName === 'STRONG' || 
+                                     parentElement?.style.fontWeight === 'bold';
+                        
+                        if (isBold && parentElement?.tagName === 'STRONG') {
+                          // Bold 해제
+                          const textNode = document.createTextNode(selectedText);
+                          parentElement.parentNode?.replaceChild(textNode, parentElement);
+                        } else {
+                          // Bold 적용
+                          const strongElement = document.createElement('strong');
+                          try {
+                            range.surroundContents(strongElement);
+                          } catch (e) {
+                            strongElement.textContent = selectedText;
+                            range.deleteContents();
+                            range.insertNode(strongElement);
+                          }
+                        }
+                        
+                        // content state 업데이트
+                        setEditContent(editorRef.current.textContent || editorRef.current.innerText || "");
+                        
+                        // 포커스 복원
+                        setTimeout(() => {
+                          if (editorRef.current) {
+                            editorRef.current.focus();
+                          }
+                        }, 0);
+                      }
+                    }
+                  }
+                }}
+                className="px-3 py-1 h-8 touch-manipulation"
+                title="굵게 (Bold)"
+              >
+                <Bold className="w-3 h-3" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (editorRef.current) {
+                    const selection = window.getSelection();
+                    if (selection && selection.rangeCount > 0) {
+                      const range = selection.getRangeAt(0);
+                      const selectedText = range.toString();
+                      
+                      if (selectedText) {
+                        const parentElement = range.commonAncestorContainer.parentElement;
+                        const isItalic = parentElement?.tagName === 'EM' || 
+                                       parentElement?.style.fontStyle === 'italic';
+                        
+                        if (isItalic && parentElement?.tagName === 'EM') {
+                          // Italic 해제
+                          const textNode = document.createTextNode(selectedText);
+                          parentElement.parentNode?.replaceChild(textNode, parentElement);
+                        } else {
+                          // Italic 적용
+                          const emElement = document.createElement('em');
+                          try {
+                            range.surroundContents(emElement);
+                          } catch (e) {
+                            emElement.textContent = selectedText;
+                            range.deleteContents();
+                            range.insertNode(emElement);
+                          }
+                        }
+                        
+                        setEditContent(editorRef.current.textContent || editorRef.current.innerText || "");
+                        
+                        // 포커스 복원
+                        setTimeout(() => {
+                          if (editorRef.current) {
+                            editorRef.current.focus();
+                          }
+                        }, 0);
+                      }
+                    }
+                  }
+                }}
+                className="px-3 py-1 h-8 touch-manipulation"
+                title="기울임 (Italic)"
+              >
+                <Italic className="w-3 h-3" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (editorRef.current) {
+                    const selection = window.getSelection();
+                    if (selection && selection.rangeCount > 0) {
+                      const range = selection.getRangeAt(0);
+                      const selectedText = range.toString();
+                      
+                      if (selectedText) {
+                        const parentElement = range.commonAncestorContainer.parentElement;
+                        const isUnderline = parentElement?.tagName === 'U' || 
+                                          parentElement?.style.textDecoration === 'underline';
+                        
+                        if (isUnderline && parentElement?.tagName === 'U') {
+                          // Underline 해제
+                          const textNode = document.createTextNode(selectedText);
+                          parentElement.parentNode?.replaceChild(textNode, parentElement);
+                        } else {
+                          // Underline 적용
+                          const uElement = document.createElement('u');
+                          try {
+                            range.surroundContents(uElement);
+                          } catch (e) {
+                            uElement.textContent = selectedText;
+                            range.deleteContents();
+                            range.insertNode(uElement);
+                          }
+                        }
+                        
+                        setEditContent(editorRef.current.textContent || editorRef.current.innerText || "");
+                        
+                        // 포커스 복원
+                        setTimeout(() => {
+                          if (editorRef.current) {
+                            editorRef.current.focus();
+                          }
+                        }, 0);
+                      }
+                    }
+                  }
+                }}
+                className="px-3 py-1 h-8 touch-manipulation"
+                title="밑줄 (Underline)"
+              >
+                <Underline className="w-3 h-3" />
+              </Button>
+            </div>
+            
+            <div
+              ref={editorRef}
+              contentEditable
+              suppressContentEditableWarning={true}
+              onInput={(e) => {
+                const target = e.target as HTMLDivElement;
+                // 텍스트만 상태로 저장
+                setEditContent(target.textContent || target.innerText || "");
+              }}
+              onPaste={(e) => {
+                e.preventDefault();
+                // HTML 태그 제거하고 텍스트만 추출
+                const html = e.clipboardData.getData('text/html');
+                const plain = e.clipboardData.getData('text/plain');
+                
+                let cleanText = plain;
+                if (html && !plain) {
+                  // HTML이 있고 plain text가 없는 경우, HTML에서 텍스트만 추출
+                  const tempDiv = document.createElement('div');
+                  tempDiv.innerHTML = html;
+                  cleanText = tempDiv.textContent || tempDiv.innerText || '';
+                }
+                
+                // 순수 텍스트만 삽입
+                document.execCommand('insertText', false, cleanText);
+              }}
+              onKeyDown={(e) => {
+                // Enter 키 처리 - 줄바꿈 허용
+                if (e.key === 'Enter') {
+                  // Shift+Enter는 줄바꿈, Enter만 누르면 기본 동작
+                  if (!e.shiftKey) {
+                    // 기본 줄바꿈 동작 허용
+                    return;
+                  }
+                }
+                
+                // 다른 키 이벤트는 정상 처리
+                e.stopPropagation();
+              }}
+              onFocus={(e) => {
+                // 포커스 시 이벤트 버블링 방지
+                e.stopPropagation();
+              }}
+              onBlur={(e) => {
+                // 블러 시 내용 동기화 (텍스트만)
+                const target = e.target as HTMLDivElement;
+                setEditContent(target.textContent || target.innerText || "");
+              }}
+              onClick={(e) => {
+                // 클릭 시 포커스 유지
+                e.stopPropagation();
+                if (editorRef.current) {
+                  editorRef.current.focus();
+                }
+              }}
+              className="min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-base leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 touch-manipulation"
+              style={{
+                minHeight: '200px',
+                maxHeight: '400px',
+                overflowY: 'auto',
+                wordWrap: 'break-word',
+                whiteSpace: 'pre-wrap'
+              }}
+              data-placeholder="메모 내용을 입력하세요..."
+              tabIndex={0}
             />
           </div>
 
