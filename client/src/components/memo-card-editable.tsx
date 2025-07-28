@@ -40,10 +40,23 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
   
   // contentEditable 내용을 동기화
   useEffect(() => {
-    if (editorRef.current && editContent !== editorRef.current.textContent) {
-      editorRef.current.textContent = editContent;
+    if (editorRef.current && isEditing) {
+      // 편집 모드 진입 시 기존 메모 내용을 HTML로 정리하여 표시
+      const cleanContent = (() => {
+        // HTML 태그가 포함된 content를 텍스트만 추출하여 표시
+        if (editContent.includes('<') && editContent.includes('>')) {
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = editContent;
+          return tempDiv.textContent || tempDiv.innerText || editContent;
+        }
+        return editContent;
+      })();
+      
+      if (editorRef.current.textContent !== cleanContent) {
+        editorRef.current.textContent = cleanContent;
+      }
     }
-  }, [editContent]);
+  }, [editContent, isEditing]);
 
   // 문학 작품 여부 확인
   const isLiteraryWork = editType !== "비문학";
@@ -57,6 +70,24 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
     setEditAuthor(memo.author || ""); // 작가 정보 초기화
     setEditImages([...memo.images]);
     setEditLinks([...memo.links]);
+    
+    // contentEditable div에 내용을 설정하기 위해 다음 렌더링 사이클에서 실행
+    setTimeout(() => {
+      if (editorRef.current) {
+        // HTML 태그가 포함된 경우 텍스트만 추출
+        const cleanContent = (() => {
+          if (memo.content.includes('<') && memo.content.includes('>')) {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = memo.content;
+            return tempDiv.textContent || tempDiv.innerText || memo.content;
+          }
+          return memo.content;
+        })();
+        
+        editorRef.current.textContent = cleanContent;
+        editorRef.current.focus();
+      }
+    }, 100); // 약간 더 긴 지연시간으로 DOM 렌더링 완료 보장
   };
 
   const cancelEditing = () => {
