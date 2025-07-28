@@ -236,54 +236,55 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                             const selectedText = range.toString();
                             
                             if (selectedText) {
-                              // 선택된 텍스트가 이미 bold인지 확인
-                              const parentElement = range.commonAncestorContainer.parentElement;
-                              const isBold = parentElement?.tagName === 'STRONG' || 
-                                           parentElement?.style.fontWeight === 'bold' ||
-                                           window.getComputedStyle(parentElement || document.body).fontWeight === 'bold';
+                              // 선택된 텍스트의 부모 요소들을 확인하여 Bold 태그가 있는지 검사
+                              let currentNode = range.startContainer;
+                              let hasBold = false;
+                              let boldElement = null;
                               
-                              if (isBold && parentElement?.tagName === 'STRONG') {
-                                // Bold 해제: <strong> 태그 제거
-                                const textNode = document.createTextNode(selectedText);
-                                parentElement.parentNode?.replaceChild(textNode, parentElement);
+                              // 텍스트 노드인 경우 부모 요소부터 시작
+                              if (currentNode.nodeType === Node.TEXT_NODE) {
+                                currentNode = currentNode.parentNode;
+                              }
+                              
+                              // 상위 요소들을 탐색하여 STRONG 태그 찾기
+                              while (currentNode && currentNode !== editorRef.current) {
+                                if (currentNode.nodeName === 'STRONG') {
+                                  hasBold = true;
+                                  boldElement = currentNode as HTMLElement;
+                                  break;
+                                }
+                                currentNode = currentNode.parentNode as Node | null;
+                              }
+                              
+                              if (hasBold && boldElement) {
+                                // Bold 해제 - 내용만 추출하여 대체
+                                const fragment = document.createDocumentFragment();
+                                while (boldElement.firstChild) {
+                                  fragment.appendChild(boldElement.firstChild);
+                                }
+                                boldElement.parentNode?.replaceChild(fragment, boldElement);
                               } else {
-                                // Bold 적용: <strong> 태그로 감싸기
+                                // Bold 적용
                                 const strongElement = document.createElement('strong');
                                 try {
                                   range.surroundContents(strongElement);
                                 } catch (e) {
-                                  // 범위가 복잡한 경우 내용을 추출하여 처리
                                   strongElement.textContent = selectedText;
                                   range.deleteContents();
                                   range.insertNode(strongElement);
                                 }
                               }
                               
-                              // content state 업데이트
-                              setContent(editorRef.current.innerHTML);
+                              setContent(editorRef.current.innerHTML || "");
                               
-                              // 선택 영역을 복원하여 연속 편집 가능하게 함
+                              // 포커스 복원
                               setTimeout(() => {
                                 if (editorRef.current) {
-                                  const selection = window.getSelection();
-                                  if (selection) {
-                                    const range = document.createRange();
-                                    range.selectNodeContents(editorRef.current);
-                                    range.collapse(false);
-                                    selection.removeAllRanges();
-                                    selection.addRange(range);
-                                  }
+                                  editorRef.current.focus();
                                 }
                               }, 0);
                             }
                           }
-                          
-                          // 포커스 복원
-                          setTimeout(() => {
-                            if (editorRef.current) {
-                              editorRef.current.focus();
-                            }
-                          }, 0);
                         }
                       }}
                       className="px-3 py-1 h-8 touch-manipulation"
@@ -303,14 +304,33 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                             const selectedText = range.toString();
                             
                             if (selectedText) {
-                              const parentElement = range.commonAncestorContainer.parentElement;
-                              const isItalic = parentElement?.tagName === 'EM' || 
-                                             parentElement?.style.fontStyle === 'italic';
+                              // 선택된 텍스트의 부모 요소들을 확인하여 Italic 태그가 있는지 검사
+                              let currentNode = range.startContainer;
+                              let hasItalic = false;
+                              let italicElement = null;
                               
-                              if (isItalic && parentElement?.tagName === 'EM') {
-                                // Italic 해제
-                                const textNode = document.createTextNode(selectedText);
-                                parentElement.parentNode?.replaceChild(textNode, parentElement);
+                              // 텍스트 노드인 경우 부모 요소부터 시작
+                              if (currentNode.nodeType === Node.TEXT_NODE) {
+                                currentNode = currentNode.parentNode;
+                              }
+                              
+                              // 상위 요소들을 탐색하여 EM 태그 찾기
+                              while (currentNode && currentNode !== editorRef.current) {
+                                if (currentNode.nodeName === 'EM') {
+                                  hasItalic = true;
+                                  italicElement = currentNode as HTMLElement;
+                                  break;
+                                }
+                                currentNode = currentNode.parentNode as Node | null;
+                              }
+                              
+                              if (hasItalic && italicElement) {
+                                // Italic 해제 - 내용만 추출하여 대체
+                                const fragment = document.createDocumentFragment();
+                                while (italicElement.firstChild) {
+                                  fragment.appendChild(italicElement.firstChild);
+                                }
+                                italicElement.parentNode?.replaceChild(fragment, italicElement);
                               } else {
                                 // Italic 적용
                                 const emElement = document.createElement('em');
@@ -323,30 +343,16 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                                 }
                               }
                               
-                              setContent(editorRef.current.innerHTML);
+                              setContent(editorRef.current.innerHTML || "");
                               
-                              // 선택 영역을 복원하여 연속 편집 가능하게 함
+                              // 포커스 복원
                               setTimeout(() => {
                                 if (editorRef.current) {
-                                  const selection = window.getSelection();
-                                  if (selection) {
-                                    const range = document.createRange();
-                                    range.selectNodeContents(editorRef.current);
-                                    range.collapse(false);
-                                    selection.removeAllRanges();
-                                    selection.addRange(range);
-                                  }
+                                  editorRef.current.focus();
                                 }
                               }, 0);
                             }
                           }
-                          
-                          // 포커스 복원
-                          setTimeout(() => {
-                            if (editorRef.current) {
-                              editorRef.current.focus();
-                            }
-                          }, 0);
                         }
                       }}
                       className="px-3 py-1 h-8 touch-manipulation"
@@ -366,14 +372,33 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                             const selectedText = range.toString();
                             
                             if (selectedText) {
-                              const parentElement = range.commonAncestorContainer.parentElement;
-                              const isUnderline = parentElement?.tagName === 'U' || 
-                                                parentElement?.style.textDecoration === 'underline';
+                              // 선택된 텍스트의 부모 요소들을 확인하여 Underline 태그가 있는지 검사
+                              let currentNode = range.startContainer;
+                              let hasUnderline = false;
+                              let underlineElement = null;
                               
-                              if (isUnderline && parentElement?.tagName === 'U') {
-                                // Underline 해제
-                                const textNode = document.createTextNode(selectedText);
-                                parentElement.parentNode?.replaceChild(textNode, parentElement);
+                              // 텍스트 노드인 경우 부모 요소부터 시작
+                              if (currentNode.nodeType === Node.TEXT_NODE) {
+                                currentNode = currentNode.parentNode;
+                              }
+                              
+                              // 상위 요소들을 탐색하여 U 태그 찾기
+                              while (currentNode && currentNode !== editorRef.current) {
+                                if (currentNode.nodeName === 'U') {
+                                  hasUnderline = true;
+                                  underlineElement = currentNode as HTMLElement;
+                                  break;
+                                }
+                                currentNode = currentNode.parentNode as Node | null;
+                              }
+                              
+                              if (hasUnderline && underlineElement) {
+                                // Underline 해제 - 내용만 추출하여 대체
+                                const fragment = document.createDocumentFragment();
+                                while (underlineElement.firstChild) {
+                                  fragment.appendChild(underlineElement.firstChild);
+                                }
+                                underlineElement.parentNode?.replaceChild(fragment, underlineElement);
                               } else {
                                 // Underline 적용
                                 const uElement = document.createElement('u');
@@ -386,30 +411,16 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                                 }
                               }
                               
-                              setContent(editorRef.current.innerHTML);
+                              setContent(editorRef.current.innerHTML || "");
                               
-                              // 선택 영역을 복원하여 연속 편집 가능하게 함
+                              // 포커스 복원
                               setTimeout(() => {
                                 if (editorRef.current) {
-                                  const selection = window.getSelection();
-                                  if (selection) {
-                                    const range = document.createRange();
-                                    range.selectNodeContents(editorRef.current);
-                                    range.collapse(false);
-                                    selection.removeAllRanges();
-                                    selection.addRange(range);
-                                  }
+                                  editorRef.current.focus();
                                 }
                               }, 0);
                             }
                           }
-                          
-                          // 포커스 복원
-                          setTimeout(() => {
-                            if (editorRef.current) {
-                              editorRef.current.focus();
-                            }
-                          }, 0);
                         }
                       }}
                       className="px-3 py-1 h-8 touch-manipulation"
@@ -425,8 +436,8 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                     suppressContentEditableWarning={true}
                     onInput={(e) => {
                       const target = e.target as HTMLDivElement;
-                      // 텍스트만 상태로 저장
-                      setContent(target.textContent || target.innerText || "");
+                      // HTML 서식 포함하여 상태로 저장
+                      setContent(target.innerHTML || "");
                     }}
                     onPaste={(e) => {
                       e.preventDefault();
@@ -463,9 +474,9 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       e.stopPropagation();
                     }}
                     onBlur={(e) => {
-                      // 블러 시 내용 동기화 (텍스트만)
+                      // 블러 시 내용 동기화 (HTML 서식 포함)
                       const target = e.target as HTMLDivElement;
-                      setContent(target.textContent || target.innerText || "");
+                      setContent(target.innerHTML || "");
                     }}
                     onClick={(e) => {
                       // 클릭 시 포커스 유지
