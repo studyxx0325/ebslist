@@ -70,8 +70,8 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
 
   // contentEditable 내용을 동기화
   useEffect(() => {
-    if (editorRef.current && content !== editorRef.current.innerHTML) {
-      editorRef.current.innerHTML = content;
+    if (editorRef.current && content !== editorRef.current.textContent) {
+      editorRef.current.textContent = content;
     }
   }, [content]);
 
@@ -88,9 +88,12 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
 
     setIsSubmitting(true);
     try {
+      // HTML 태그를 제거하고 텍스트만 저장
+      const cleanContent = editorRef.current?.textContent || editorRef.current?.innerText || "";
+      
       const memoData: any = {
         title: title.trim(),
-        content: editorRef.current?.innerHTML || "",
+        content: cleanContent.trim(),
         tags: tags || [],
         type: type || "비문학",
         images: images || [],
@@ -422,12 +425,25 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                     suppressContentEditableWarning={true}
                     onInput={(e) => {
                       const target = e.target as HTMLDivElement;
-                      setContent(target.innerHTML);
+                      // 텍스트만 상태로 저장
+                      setContent(target.textContent || target.innerText || "");
                     }}
                     onPaste={(e) => {
                       e.preventDefault();
-                      const text = e.clipboardData.getData('text/plain');
-                      document.execCommand('insertText', false, text);
+                      // HTML 태그 제거하고 텍스트만 추출
+                      const html = e.clipboardData.getData('text/html');
+                      const plain = e.clipboardData.getData('text/plain');
+                      
+                      let cleanText = plain;
+                      if (html && !plain) {
+                        // HTML이 있고 plain text가 없는 경우, HTML에서 텍스트만 추출
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = html;
+                        cleanText = tempDiv.textContent || tempDiv.innerText || '';
+                      }
+                      
+                      // 순수 텍스트만 삽입
+                      document.execCommand('insertText', false, cleanText);
                     }}
                     onKeyDown={(e) => {
                       // Enter 키 처리 - 줄바꿈 허용
@@ -447,9 +463,9 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       e.stopPropagation();
                     }}
                     onBlur={(e) => {
-                      // 블러 시 내용 동기화
+                      // 블러 시 내용 동기화 (텍스트만)
                       const target = e.target as HTMLDivElement;
-                      setContent(target.innerHTML);
+                      setContent(target.textContent || target.innerText || "");
                     }}
                     onClick={(e) => {
                       // 클릭 시 포커스 유지

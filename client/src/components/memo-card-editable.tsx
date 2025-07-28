@@ -402,7 +402,16 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
           {/* Content */}
           <div className="prose prose-sm max-w-none">
             <p className="text-foreground whitespace-pre-wrap leading-relaxed">
-              {memo.content}
+              {/* HTML 태그가 포함된 content를 텍스트로만 표시 */}
+              {(() => {
+                // HTML 태그가 포함되어 있다면 텍스트만 추출
+                if (memo.content.includes('<') && memo.content.includes('>')) {
+                  const tempDiv = document.createElement('div');
+                  tempDiv.innerHTML = memo.content;
+                  return tempDiv.textContent || tempDiv.innerText || memo.content;
+                }
+                return memo.content;
+              })()}
             </p>
           </div>
 
