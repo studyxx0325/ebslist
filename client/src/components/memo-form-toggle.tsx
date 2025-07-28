@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Hash, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Hash, X, ChevronDown, ChevronUp, Bold, Italic, Underline } from "lucide-react";
 import { createMemo } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
 
@@ -30,6 +30,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
   const [newLink, setNewLink] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // 문학 작품 여부 확인
   const isLiteraryWork = type !== "비문학";
@@ -189,11 +190,104 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                   <label className="block text-sm font-medium text-foreground mb-2">
                     내용
                   </label>
+                  
+                  {/* Text Formatting Buttons */}
+                  <div className="flex gap-2 mb-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        if (textareaRef.current) {
+                          const textarea = textareaRef.current;
+                          const start = textarea.selectionStart;
+                          const end = textarea.selectionEnd;
+                          const selectedText = content.substring(start, end);
+                          const beforeText = content.substring(0, start);
+                          const afterText = content.substring(end);
+                          
+                          if (selectedText) {
+                            setContent(beforeText + `**${selectedText}**` + afterText);
+                          } else {
+                            setContent(beforeText + `****` + afterText);
+                            setTimeout(() => {
+                              textarea.focus();
+                              textarea.setSelectionRange(start + 2, start + 2);
+                            }, 0);
+                          }
+                        }
+                      }}
+                      className="px-3 py-1 h-8 touch-manipulation"
+                      title="굵게 (Bold)"
+                    >
+                      <Bold className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        if (textareaRef.current) {
+                          const textarea = textareaRef.current;
+                          const start = textarea.selectionStart;
+                          const end = textarea.selectionEnd;
+                          const selectedText = content.substring(start, end);
+                          const beforeText = content.substring(0, start);
+                          const afterText = content.substring(end);
+                          
+                          if (selectedText) {
+                            setContent(beforeText + `*${selectedText}*` + afterText);
+                          } else {
+                            setContent(beforeText + `**` + afterText);
+                            setTimeout(() => {
+                              textarea.focus();
+                              textarea.setSelectionRange(start + 1, start + 1);
+                            }, 0);
+                          }
+                        }
+                      }}
+                      className="px-3 py-1 h-8 touch-manipulation"
+                      title="기울임 (Italic)"
+                    >
+                      <Italic className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        if (textareaRef.current) {
+                          const textarea = textareaRef.current;
+                          const start = textarea.selectionStart;
+                          const end = textarea.selectionEnd;
+                          const selectedText = content.substring(start, end);
+                          const beforeText = content.substring(0, start);
+                          const afterText = content.substring(end);
+                          
+                          if (selectedText) {
+                            setContent(beforeText + `<u>${selectedText}</u>` + afterText);
+                          } else {
+                            setContent(beforeText + `<u></u>` + afterText);
+                            setTimeout(() => {
+                              textarea.focus();
+                              textarea.setSelectionRange(start + 3, start + 3);
+                            }, 0);
+                          }
+                        }
+                      }}
+                      className="px-3 py-1 h-8 touch-manipulation"
+                      title="밑줄 (Underline)"
+                    >
+                      <Underline className="w-3 h-3" />
+                    </Button>
+                  </div>
+                  
                   <Textarea
+                    ref={textareaRef}
                     placeholder="메모 내용을 입력하세요..."
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    className="min-h-[120px] resize-none"
+                    className="min-h-[200px] resize-none text-base leading-relaxed"
                   />
                 </div>
 
