@@ -41,19 +41,9 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
   // contentEditable 내용을 동기화
   useEffect(() => {
     if (editorRef.current && isEditing) {
-      // 편집 모드 진입 시 기존 메모 내용을 HTML로 정리하여 표시
-      const cleanContent = (() => {
-        // HTML 태그가 포함된 content를 텍스트만 추출하여 표시
-        if (editContent.includes('<') && editContent.includes('>')) {
-          const tempDiv = document.createElement('div');
-          tempDiv.innerHTML = editContent;
-          return tempDiv.textContent || tempDiv.innerText || editContent;
-        }
-        return editContent;
-      })();
-      
-      if (editorRef.current.textContent !== cleanContent) {
-        editorRef.current.textContent = cleanContent;
+      // HTML 태그가 포함된 경우 innerHTML로 설정
+      if (editorRef.current.innerHTML !== editContent) {
+        editorRef.current.innerHTML = editContent;
       }
     }
   }, [editContent, isEditing]);
@@ -74,17 +64,8 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
     // contentEditable div에 내용을 설정하기 위해 다음 렌더링 사이클에서 실행
     setTimeout(() => {
       if (editorRef.current) {
-        // HTML 태그가 포함된 경우 텍스트만 추출
-        const cleanContent = (() => {
-          if (memo.content.includes('<') && memo.content.includes('>')) {
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = memo.content;
-            return tempDiv.textContent || tempDiv.innerText || memo.content;
-          }
-          return memo.content;
-        })();
-        
-        editorRef.current.textContent = cleanContent;
+        // HTML 태그가 포함된 경우 innerHTML로 설정
+        editorRef.current.innerHTML = memo.content;
         editorRef.current.focus();
       }
     }, 100); // 약간 더 긴 지연시간으로 DOM 렌더링 완료 보장
@@ -142,8 +123,8 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
 
     setIsUpdating(true);
     try {
-      // HTML 태그를 제거하고 텍스트만 저장
-      const cleanContent = editorRef.current?.textContent || editorRef.current?.innerText || editContent;
+      // 서식이 포함된 HTML 내용을 저장
+      const cleanContent = editorRef.current?.innerHTML || editContent;
       
       await updateMemo(folderId, documentId, memo.id, {
         title: editTitle.trim(),
@@ -161,7 +142,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
       
       // 강제 리렌더링을 위해 컴포넌트 상태를 업데이트
       setEditTitle(editTitle);
-      setEditContent(cleanContent.trim());
+      setEditContent(cleanContent);
       setEditTags([...editTags]);
       setEditType(editType);
       setEditAuthor(isLiteraryWork ? editAuthor.trim() : "");
@@ -282,8 +263,8 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                           }
                         }
                         
-                        // content state 업데이트
-                        setEditContent(editorRef.current.textContent || editorRef.current.innerText || "");
+                        // content state 업데이트 (HTML 서식 포함)
+                        setEditContent(editorRef.current.innerHTML || "");
                         
                         // 포커스 복원
                         setTimeout(() => {
@@ -351,7 +332,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                           }
                         }
                         
-                        setEditContent(editorRef.current.textContent || editorRef.current.innerText || "");
+                        setEditContent(editorRef.current.innerHTML || "");
                         
                         // 포커스 복원
                         setTimeout(() => {
@@ -419,7 +400,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                           }
                         }
                         
-                        setEditContent(editorRef.current.textContent || editorRef.current.innerText || "");
+                        setEditContent(editorRef.current.innerHTML || "");
                         
                         // 포커스 복원
                         setTimeout(() => {
@@ -444,8 +425,8 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
               suppressContentEditableWarning={true}
               onInput={(e) => {
                 const target = e.target as HTMLDivElement;
-                // 텍스트만 상태로 저장
-                setEditContent(target.textContent || target.innerText || "");
+                // HTML 서식 포함하여 상태로 저장
+                setEditContent(target.innerHTML || "");
               }}
               onPaste={(e) => {
                 e.preventDefault();
@@ -482,9 +463,9 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                 e.stopPropagation();
               }}
               onBlur={(e) => {
-                // 블러 시 내용 동기화 (텍스트만)
+                // 블러 시 내용 동기화 (HTML 서식 포함)
                 const target = e.target as HTMLDivElement;
-                setEditContent(target.textContent || target.innerText || "");
+                setEditContent(target.innerHTML || "");
               }}
               onClick={(e) => {
                 // 클릭 시 포커스 유지
@@ -725,18 +706,12 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
 
           {/* Content */}
           <div className="prose prose-sm max-w-none">
-            <p className="text-foreground whitespace-pre-wrap leading-relaxed">
-              {/* HTML 태그가 포함된 content를 텍스트로만 표시 */}
-              {(() => {
-                // HTML 태그가 포함되어 있다면 텍스트만 추출
-                if (memo.content.includes('<') && memo.content.includes('>')) {
-                  const tempDiv = document.createElement('div');
-                  tempDiv.innerHTML = memo.content;
-                  return tempDiv.textContent || tempDiv.innerText || memo.content;
-                }
-                return memo.content;
-              })()}
-            </p>
+            <div 
+              className="text-foreground whitespace-pre-wrap leading-relaxed"
+              dangerouslySetInnerHTML={{ 
+                __html: memo.content.replace(/\n/g, '<br>') 
+              }}
+            />
           </div>
 
           {/* Tags */}
