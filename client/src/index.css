@@ -2,6 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 메모 콘텐츠 내 서식 스타일링 - 다크모드 대응 */
+.memo-content strong {
+  font-weight: bold;
+  color: inherit !important;
+}
+
+.memo-content em {
+  font-style: italic;
+  color: inherit !important;
+}
+
+.memo-content u {
+  text-decoration: underline;
+  color: inherit !important;
+}
+
+/* contentEditable 영역 내 서식 스타일링 */
+[contenteditable] strong {
+  font-weight: bold !important;
+  color: inherit !important;
+}
+
+[contenteditable] em {
+  font-style: italic !important;
+  color: inherit !important;
+}
+
+[contenteditable] u {
+  text-decoration: underline !important;
+  color: inherit !important;
+}
+
+/* inline 스타일로 들어간 style 속성들을 덮어쓰기 */
+strong[style*="pointer-events"] {
+  font-weight: bold !important;
+  color: inherit !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+
+em[style*="pointer-events"] {
+  font-style: italic !important;
+  color: inherit !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+
+u[style*="pointer-events"] {
+  text-decoration: underline !important;
+  color: inherit !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+
 @keyframes glow {
   0% {
     box-shadow: 0 0 5px rgba(168, 85, 247, 0.3);

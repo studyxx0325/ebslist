@@ -423,6 +423,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
               ref={editorRef}
               contentEditable
               suppressContentEditableWarning={true}
+              className="text-foreground"
               onInput={(e) => {
                 const target = e.target as HTMLDivElement;
                 // HTML 서식 포함하여 상태로 저장
@@ -474,7 +475,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
                   editorRef.current.focus();
                 }
               }}
-              className="min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-base leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 touch-manipulation"
+              className="min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-base leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 touch-manipulation text-foreground"
               style={{
                 minHeight: '200px',
                 maxHeight: '400px',
@@ -707,7 +708,7 @@ export function MemoCardEditable({ memo, folderId, documentId, onMemoUpdated, on
           {/* Content */}
           <div className="prose prose-sm max-w-none">
             <div 
-              className="text-foreground whitespace-pre-wrap leading-relaxed"
+              className="memo-content text-foreground whitespace-pre-wrap leading-relaxed"
               dangerouslySetInnerHTML={{ 
                 __html: memo.content.replace(/\n/g, '<br>') 
               }}
