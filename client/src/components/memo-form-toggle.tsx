@@ -258,9 +258,29 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                               
                               // content state 업데이트
                               setContent(editorRef.current.innerHTML);
+                              
+                              // 선택 영역을 복원하여 연속 편집 가능하게 함
+                              setTimeout(() => {
+                                if (editorRef.current) {
+                                  const selection = window.getSelection();
+                                  if (selection) {
+                                    const range = document.createRange();
+                                    range.selectNodeContents(editorRef.current);
+                                    range.collapse(false);
+                                    selection.removeAllRanges();
+                                    selection.addRange(range);
+                                  }
+                                }
+                              }, 0);
                             }
                           }
-                          editorRef.current.focus();
+                          
+                          // 포커스 복원
+                          setTimeout(() => {
+                            if (editorRef.current) {
+                              editorRef.current.focus();
+                            }
+                          }, 0);
                         }
                       }}
                       className="px-3 py-1 h-8 touch-manipulation"
@@ -301,9 +321,29 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                               }
                               
                               setContent(editorRef.current.innerHTML);
+                              
+                              // 선택 영역을 복원하여 연속 편집 가능하게 함
+                              setTimeout(() => {
+                                if (editorRef.current) {
+                                  const selection = window.getSelection();
+                                  if (selection) {
+                                    const range = document.createRange();
+                                    range.selectNodeContents(editorRef.current);
+                                    range.collapse(false);
+                                    selection.removeAllRanges();
+                                    selection.addRange(range);
+                                  }
+                                }
+                              }, 0);
                             }
                           }
-                          editorRef.current.focus();
+                          
+                          // 포커스 복원
+                          setTimeout(() => {
+                            if (editorRef.current) {
+                              editorRef.current.focus();
+                            }
+                          }, 0);
                         }
                       }}
                       className="px-3 py-1 h-8 touch-manipulation"
@@ -344,9 +384,29 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                               }
                               
                               setContent(editorRef.current.innerHTML);
+                              
+                              // 선택 영역을 복원하여 연속 편집 가능하게 함
+                              setTimeout(() => {
+                                if (editorRef.current) {
+                                  const selection = window.getSelection();
+                                  if (selection) {
+                                    const range = document.createRange();
+                                    range.selectNodeContents(editorRef.current);
+                                    range.collapse(false);
+                                    selection.removeAllRanges();
+                                    selection.addRange(range);
+                                  }
+                                }
+                              }, 0);
                             }
                           }
-                          editorRef.current.focus();
+                          
+                          // 포커스 복원
+                          setTimeout(() => {
+                            if (editorRef.current) {
+                              editorRef.current.focus();
+                            }
+                          }, 0);
                         }
                       }}
                       className="px-3 py-1 h-8 touch-manipulation"
@@ -369,6 +429,35 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       const text = e.clipboardData.getData('text/plain');
                       document.execCommand('insertText', false, text);
                     }}
+                    onKeyDown={(e) => {
+                      // Enter 키 처리 - 줄바꿈 허용
+                      if (e.key === 'Enter') {
+                        // Shift+Enter는 줄바꿈, Enter만 누르면 기본 동작
+                        if (!e.shiftKey) {
+                          // 기본 줄바꿈 동작 허용
+                          return;
+                        }
+                      }
+                      
+                      // 다른 키 이벤트는 정상 처리
+                      e.stopPropagation();
+                    }}
+                    onFocus={(e) => {
+                      // 포커스 시 이벤트 버블링 방지
+                      e.stopPropagation();
+                    }}
+                    onBlur={(e) => {
+                      // 블러 시 내용 동기화
+                      const target = e.target as HTMLDivElement;
+                      setContent(target.innerHTML);
+                    }}
+                    onClick={(e) => {
+                      // 클릭 시 포커스 유지
+                      e.stopPropagation();
+                      if (editorRef.current) {
+                        editorRef.current.focus();
+                      }
+                    }}
                     className="min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-base leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 touch-manipulation"
                     style={{
                       minHeight: '200px',
@@ -378,6 +467,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       whiteSpace: 'pre-wrap'
                     }}
                     data-placeholder="메모 내용을 입력하세요..."
+                    tabIndex={0}
                   />
                 </div>
 
