@@ -80,15 +80,22 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
 
     setIsSubmitting(true);
     try {
-      await createMemo(folderId, documentId, {
+      const memoData: any = {
         title: title.trim(),
         content: content.trim(),
-        tags,
-        type,
-        author: isLiteraryWork ? author.trim() : undefined, // 문학 작품인 경우에만 작가 정보 포함
-        images,
-        links,
-      });
+        tags: tags || [],
+        type: type || "비문학",
+        images: images || [],
+        links: links || [],
+      };
+      
+      // 문학 작품인 경우에만 작가 정보 포함 (빈 문자열이나 undefined 방지)
+      if (isLiteraryWork && author.trim()) {
+        memoData.author = author.trim();
+      }
+      
+      console.log("Creating memo with data:", memoData);
+      await createMemo(folderId, documentId, memoData);
 
       // Reset form
       setTitle("");
@@ -106,11 +113,21 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
         title: "메모가 생성되었습니다",
         description: "새로운 메모가 성공적으로 추가되었습니다.",
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating memo:", error);
+      
+      let errorMessage = "메모 생성 중 오류가 발생했습니다.";
+      if (error.code === 'invalid-argument') {
+        errorMessage = "입력 데이터에 문제가 있습니다. 다시 시도해주세요.";
+      } else if (error.code === 'permission-denied') {
+        errorMessage = "권한이 없습니다. Firebase 설정을 확인해주세요.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "오류",
-        description: "메모 생성 중 오류가 발생했습니다.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {

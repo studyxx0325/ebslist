@@ -91,11 +91,32 @@ export const createMemo = async (
   documentId: string, 
   memo: Omit<FirestoreMemo, 'id' | 'createdAt'>
 ): Promise<string> => {
-  const docRef = await addDoc(memosCollection(folderId, documentId), {
-    ...memo,
+  // Firestore에 안전한 데이터만 전송
+  const memoData: any = {
+    title: memo.title || "",
+    content: memo.content || "",
+    tags: Array.isArray(memo.tags) ? memo.tags : [],
+    type: memo.type || "비문학",
+    images: Array.isArray(memo.images) ? memo.images : [],
+    links: Array.isArray(memo.links) ? memo.links : [],
     createdAt: Timestamp.now(),
-  });
-  return docRef.id;
+  };
+  
+  // author 필드는 값이 있을 때만 추가 (undefined 방지)
+  if (memo.author && typeof memo.author === 'string' && memo.author.trim()) {
+    memoData.author = memo.author.trim();
+  }
+  
+  console.log("Firestore creating memo:", memoData);
+  
+  try {
+    const docRef = await addDoc(memosCollection(folderId, documentId), memoData);
+    console.log("Memo created successfully:", docRef.id);
+    return docRef.id;
+  } catch (error) {
+    console.error("Firestore error details:", error);
+    throw error;
+  }
 };
 
 export const updateMemo = async (
