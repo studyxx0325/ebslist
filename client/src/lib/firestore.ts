@@ -125,8 +125,53 @@ export const updateMemo = async (
   memoId: string,
   updates: Partial<Omit<FirestoreMemo, 'id' | 'createdAt'>>
 ): Promise<void> => {
-  const memoRef = doc(db, "folders", folderId, "documents", documentId, "memos", memoId);
-  await updateDoc(memoRef, updates);
+  // 업데이트 데이터 검증 및 정리
+  const updateData: any = {};
+  
+  if (updates.title !== undefined) {
+    updateData.title = updates.title;
+  }
+  
+  if (updates.content !== undefined) {
+    updateData.content = updates.content;
+  }
+  
+  if (updates.tags !== undefined) {
+    updateData.tags = updates.tags;
+  }
+  
+  if (updates.type !== undefined) {
+    updateData.type = updates.type;
+  }
+  
+  if (updates.images !== undefined) {
+    updateData.images = updates.images;
+  }
+  
+  if (updates.links !== undefined) {
+    updateData.links = updates.links;
+  }
+  
+  // author 필드는 값이 있을 때만 추가 (undefined 방지)
+  if (updates.author !== undefined) {
+    if (updates.author && typeof updates.author === 'string' && updates.author.trim()) {
+      updateData.author = updates.author.trim();
+    } else {
+      // author 필드를 제거하려면 null로 설정
+      updateData.author = null;
+    }
+  }
+  
+  console.log("Firestore updating memo:", updateData);
+  
+  try {
+    const memoRef = doc(db, "folders", folderId, "documents", documentId, "memos", memoId);
+    await updateDoc(memoRef, updateData);
+    console.log("Memo updated successfully:", memoId);
+  } catch (error) {
+    console.error("Firestore update error details:", error);
+    throw error;
+  }
 };
 
 export const deleteMemo = async (
