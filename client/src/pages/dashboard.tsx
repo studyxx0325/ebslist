@@ -31,6 +31,21 @@ export default function Dashboard() {
   const [selectedDocument, setSelectedDocument] = useState<{ id: string; name: string; folderId: string } | null>(null);
   const isMobile = useIsMobile();
 
+  // Helper function to clean HTML tags from text
+  const cleanText = (text: string): string => {
+    if (!text) return '';
+    
+    // Create a temporary DOM element to parse HTML
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = text;
+    
+    // Get clean text content
+    const cleanedText = tempDiv.textContent || tempDiv.innerText || '';
+    
+    // Clean up whitespace
+    return cleanedText.replace(/\s+/g, ' ').trim();
+  };
+
   // Fetch data from Firestore
   const { folders, loading: foldersLoading } = useFolders();
   const { documentsMap, loading: documentsLoading } = useAllDocuments();
@@ -216,11 +231,13 @@ export default function Dashboard() {
       const searchTerm = isHashtagSearch ? query.slice(1).toLowerCase() : queryLower;
       
       const filteredMemos = allMemos.filter(memo => {
-        // Content search
-        const contentMatch = memo.content.toLowerCase().includes(queryLower);
+        // Content search - use cleaned text for better matching
+        const cleanedContent = cleanText(memo.content);
+        const contentMatch = cleanedContent.toLowerCase().includes(queryLower);
         
-        // Title search
-        const titleMatch = memo.title.toLowerCase().includes(queryLower);
+        // Title search - also clean title if it contains HTML
+        const cleanedTitle = cleanText(memo.title);
+        const titleMatch = cleanedTitle.toLowerCase().includes(queryLower);
         
         // Author search (새로 추가된 기능)
         const authorMatch = memo.author && memo.author.toLowerCase().includes(queryLower);
@@ -351,7 +368,7 @@ export default function Dashboard() {
                           <div className="flex items-start justify-between mb-2">
                             <div className="flex-1">
                               <h3 className="font-semibold text-foreground mb-1 line-clamp-1">
-                                {result.title || (result.content && result.content.split('\n')[0].slice(0, 50)) || "제목 없음"}
+                                {result.title || (result.content && cleanText(result.content).split('\n')[0].slice(0, 50)) || "제목 없음"}
                               </h3>
                               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <span>{result.type}</span>
@@ -368,7 +385,7 @@ export default function Dashboard() {
                             </div>
                           </div>
                           <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                            {result.content ? result.content.slice(0, 100) + "..." : "내용 없음"}
+                            {result.content ? cleanText(result.content).slice(0, 100) + "..." : "내용 없음"}
                           </p>
                           <div className="flex flex-wrap gap-1">
                             {result.tags?.slice(0, 3).map((tag, index) => (
