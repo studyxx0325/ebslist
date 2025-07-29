@@ -38,12 +38,13 @@ export function VideosModal({ isOpen, onClose }: VideosModalProps) {
         }}
       >
         <DialogHeader className="flex-shrink-0">
-          <DialogTitle className="flex items-center justify-between">
+          <DialogTitle className="flex items-center justify-between pr-8">
             전체 관련 영상
             <Button
               onClick={() => setShowForm(!showForm)}
               size="sm"
               variant={showForm ? "outline" : "default"}
+              className="mr-2"
             >
               <Plus size={16} className="mr-1" />
               {showForm ? "취소" : "추가하기"}
