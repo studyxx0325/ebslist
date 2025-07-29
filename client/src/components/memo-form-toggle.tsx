@@ -164,7 +164,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
         className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-4 rounded-lg flex items-center justify-center gap-2 text-base touch-manipulation"
         type="button"
       >
-        🟣 게시하기
+        게시하기
         {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
       </Button>
 
@@ -647,7 +647,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                     type="button"
                     className="w-full bg-purple-600 hover:bg-purple-700 font-medium py-3 touch-manipulation"
                   >
-                    {isSubmitting ? "게시 중..." : "🟣 게시하기"}
+                    {isSubmitting ? "게시 중..." : "게시하기"}
                   </Button>
                 </div>
               </CardContent>
