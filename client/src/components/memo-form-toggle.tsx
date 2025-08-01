@@ -68,16 +68,16 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
     setLinks(links.filter(link => link !== linkToRemove));
   };
 
-  // contentEditable 내용을 동기화
+  // contentEditable 초기화
   useEffect(() => {
-    if (editorRef.current && content !== editorRef.current.textContent) {
-      editorRef.current.textContent = content;
+    if (editorRef.current && !editorRef.current.innerHTML) {
+      editorRef.current.innerHTML = "";
     }
-  }, [content]);
+  }, []);
 
   const handleSubmit = async () => {
-    const textContent = editorRef.current?.textContent?.trim() || "";
-    if (!textContent) {
+    const htmlContent = editorRef.current?.innerHTML?.trim() || "";
+    if (!htmlContent && !content.trim()) {
       toast({
         title: "내용을 입력하세요",
         description: "메모 내용이 필요합니다.",
@@ -88,12 +88,12 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
 
     setIsSubmitting(true);
     try {
-      // HTML 태그를 제거하고 텍스트만 저장
-      const cleanContent = editorRef.current?.textContent || editorRef.current?.innerText || "";
+      // HTML 서식을 포함한 content를 그대로 저장
+      const finalContent = htmlContent || content;
       
       const memoData: any = {
         title: title.trim(),
-        content: cleanContent.trim(),
+        content: finalContent.trim(),
         tags: tags || [],
         type: type || "비문학",
         images: images || [],
@@ -111,15 +111,20 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
       // Reset form
       setTitle("");
       setContent("");
+      setTags([]);
+      setNewTag("");
+      setType("비문학");
+      setAuthor("");
+      setImages([]);
+      setNewImage("");
+      setLinks([]);
+      setNewLink("");
+      setIsOpen(false);
+      
+      // contentEditable 초기화
       if (editorRef.current) {
         editorRef.current.innerHTML = "";
       }
-      setTags([]);
-      setType("비문학");
-      setAuthor(""); // 작가 필드 초기화
-      setImages([]);
-      setLinks([]);
-      setIsOpen(false);
       
       onMemoCreated();
       
@@ -436,8 +441,11 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                     suppressContentEditableWarning={true}
                     onInput={(e) => {
                       const target = e.target as HTMLDivElement;
-                      // HTML 서식 포함하여 상태로 저장
-                      setContent(target.innerHTML || "");
+                      // 상태와 DOM을 분리하여 무한루프 방지
+                      const newContent = target.innerHTML || "";
+                      if (newContent !== content) {
+                        setContent(newContent);
+                      }
                     }}
                     onPaste={(e) => {
                       e.preventDefault();
@@ -474,7 +482,7 @@ export function MemoFormToggle({ folderId, documentId, onMemoCreated }: MemoForm
                       e.stopPropagation();
                     }}
                     onBlur={(e) => {
-                      // 블러 시 내용 동기화 (HTML 서식 포함)
+                      // 블러 시 최종 동기화
                       const target = e.target as HTMLDivElement;
                       setContent(target.innerHTML || "");
                     }}
