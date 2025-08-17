@@ -402,6 +402,219 @@ export default function Dashboard() {
               </Card>
             )}
 
+            {/* New Top Layout */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+              {/* Left: Bottle-shaped Progress Chart */}
+              <div className="lg:col-span-1">
+                <Card className="border-muted-foreground/20 h-full">
+                  <CardContent className="p-6 flex flex-col items-center justify-center min-h-[320px]">
+                    <div className="text-center mb-6">
+                      <h3 className="text-lg font-semibold text-foreground mb-2">메모 작성 진행률</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {(() => {
+                          const totalDocs = allDocuments.length;
+                          const docsWithMemos = allDocuments.filter(doc => 
+                            allMemos.some(memo => memo._documentId === doc.id)
+                          ).length;
+                          const percentage = totalDocs > 0 ? Math.round((docsWithMemos / totalDocs) * 100) : 0;
+                          return `${docsWithMemos}/${totalDocs} 문서 (${percentage}%)`;
+                        })()}
+                      </p>
+                    </div>
+                    
+                    {/* Bottle Shape */}
+                    <div className="relative w-24 h-48 mx-auto">
+                      {/* Bottle Outline */}
+                      <svg
+                        viewBox="0 0 120 240"
+                        className="w-full h-full"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        {/* Bottle Shape Path */}
+                        <path
+                          d="M30 40 L30 20 C30 15 35 10 40 10 L80 10 C85 10 90 15 90 20 L90 40 C90 45 85 50 80 50 L75 50 L75 60 C75 65 80 70 85 75 L90 80 C95 85 100 90 100 100 L100 220 C100 225 95 230 90 230 L30 230 C25 230 20 225 20 220 L20 100 C20 90 25 85 30 80 L35 75 C40 70 45 65 45 60 L45 50 L40 50 C35 50 30 45 30 40 Z"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          fill="rgba(var(--muted), 0.1)"
+                          className="text-muted-foreground"
+                        />
+                        
+                        {/* Progress Fill */}
+                        <defs>
+                          <clipPath id="bottleClip">
+                            <path d="M30 40 L30 20 C30 15 35 10 40 10 L80 10 C85 10 90 15 90 20 L90 40 C90 45 85 50 80 50 L75 50 L75 60 C75 65 80 70 85 75 L90 80 C95 85 100 90 100 100 L100 220 C100 225 95 230 90 230 L30 230 C25 230 20 225 20 220 L20 100 C20 90 25 85 30 80 L35 75 C40 70 45 65 45 60 L45 50 L40 50 C35 50 30 45 30 40 Z" />
+                          </clipPath>
+                        </defs>
+                        
+                        <rect
+                          x="20"
+                          y={240 - ((() => {
+                            const totalDocs = allDocuments.length;
+                            const docsWithMemos = allDocuments.filter(doc => 
+                              allMemos.some(memo => memo._documentId === doc.id)
+                            ).length;
+                            const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
+                            return (percentage / 100) * 180; // 180 is roughly the fill height
+                          })())}
+                          width="80"
+                          height={(() => {
+                            const totalDocs = allDocuments.length;
+                            const docsWithMemos = allDocuments.filter(doc => 
+                              allMemos.some(memo => memo._documentId === doc.id)
+                            ).length;
+                            const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
+                            return (percentage / 100) * 180;
+                          })()}
+                          fill="url(#bottleGradient)"
+                          clipPath="url(#bottleClip)"
+                        />
+                        
+                        {/* Gradient Definition */}
+                        <defs>
+                          <linearGradient id="bottleGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stopColor="rgb(147, 51, 234)" />
+                            <stop offset="100%" stopColor="rgb(196, 181, 253)" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      
+                      {/* Percentage Text */}
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-2xl font-bold text-foreground bg-background/80 px-2 py-1 rounded">
+                          {(() => {
+                            const totalDocs = allDocuments.length;
+                            const docsWithMemos = allDocuments.filter(doc => 
+                              allMemos.some(memo => memo._documentId === doc.id)
+                            ).length;
+                            return totalDocs > 0 ? Math.round((docsWithMemos / totalDocs) * 100) : 0;
+                          })()}%
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Center: CSAT D-Day Countdown */}
+              <div className="lg:col-span-1">
+                <Card className="border-muted-foreground/20 h-full">
+                  <CardContent className="p-6 flex flex-col items-center justify-center min-h-[320px]">
+                    <div className="text-center">
+                      <h3 className="text-lg font-semibold text-foreground mb-2">2025학년도 대학수학능력시험</h3>
+                      <p className="text-sm text-muted-foreground mb-6">2025년 11월 13일</p>
+                      
+                      {/* D-Day Display */}
+                      <div className="relative">
+                        <div className="text-6xl font-bold text-primary mb-4">
+                          D-{(() => {
+                            const today = new Date();
+                            const csatDate = new Date(2025, 10, 13); // November 13, 2025 (month is 0-indexed)
+                            const diffTime = csatDate.getTime() - today.getTime();
+                            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                            return diffDays > 0 ? diffDays : 0;
+                          })()}
+                        </div>
+                        
+                        {/* Progress Ring */}
+                        <div className="absolute -inset-4">
+                          <svg className="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                            <circle
+                              cx="60"
+                              cy="60"
+                              r="54"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                              className="text-muted/20"
+                            />
+                            <circle
+                              cx="60"
+                              cy="60"
+                              r="54"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                              className="text-primary"
+                              strokeLinecap="round"
+                              strokeDasharray={340}
+                              strokeDashoffset={(() => {
+                                const today = new Date();
+                                const csatDate = new Date(2025, 10, 13);
+                                const startDate = new Date(2025, 0, 1); // Start of 2025
+                                const totalDays = (csatDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+                                const daysPassed = (today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+                                const progress = Math.min(daysPassed / totalDays, 1);
+                                return 340 * (1 - progress);
+                              })()}
+                            />
+                          </svg>
+                        </div>
+                      </div>
+                      
+                      <p className="text-sm text-muted-foreground">
+                        {(() => {
+                          const today = new Date();
+                          const csatDate = new Date(2025, 10, 13);
+                          const diffTime = csatDate.getTime() - today.getTime();
+                          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                          if (diffDays > 0) {
+                            return `${diffDays}일 남았습니다`;
+                          } else if (diffDays === 0) {
+                            return "오늘이 수능일입니다!";
+                          } else {
+                            return "수능이 끝났습니다";
+                          }
+                        })()}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Right: Three Stacked Cards */}
+              <div className="lg:col-span-1 space-y-4">
+                {/* All Memos Card */}
+                <Card className="border-muted-foreground/20">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground">전체 메모</p>
+                        <p className="text-2xl font-bold text-foreground">{Array.isArray(allMemos) ? allMemos.length : 0}</p>
+                      </div>
+                      <FileText className="h-6 w-6 text-primary" />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Folders Card */}
+                <Card className="border-muted-foreground/20">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground">폴더</p>
+                        <p className="text-2xl font-bold text-foreground">{Array.isArray(folders) ? folders.length : 0}</p>
+                      </div>
+                      <BookOpen className="h-6 w-6 text-primary" />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Documents Card */}
+                <Card className="border-muted-foreground/20">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground">문서</p>
+                        <p className="text-2xl font-bold text-foreground">{allDocuments.length}</p>
+                      </div>
+                      <TrendingUp className="h-6 w-6 text-primary" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
             {/* Dashboard Stats - Always Show Layout */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
               {/* Total Works */}
