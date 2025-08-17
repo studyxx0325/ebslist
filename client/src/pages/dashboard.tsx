@@ -615,61 +615,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Dashboard Stats - Always Show Layout */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-              {/* Total Works */}
-              <Card className="border-muted-foreground/20">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">전체 메모</p>
-                      <p className="text-3xl font-bold text-foreground">{Array.isArray(allMemos) ? allMemos.length : 0}</p>
-                    </div>
-                    <FileText className="h-8 w-8 text-primary" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Total Folders */}
-              <Card className="border-muted-foreground/20">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">폴더</p>
-                      <p className="text-3xl font-bold text-foreground">{Array.isArray(folders) ? folders.length : 0}</p>
-                    </div>
-                    <BarChart3 className="h-8 w-8 text-primary" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Documents */}
-              <Card className="border-muted-foreground/20">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">문서</p>
-                      <p className="text-3xl font-bold text-foreground">{Array.isArray(allDocuments) ? allDocuments.length : 0}</p>
-                    </div>
-                    <BookOpen className="h-8 w-8 text-primary" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Keywords */}
-              <Card className="border-muted-foreground/20">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">총 키워드</p>
-                      <p className="text-3xl font-bold text-foreground">{topKeywords.length}</p>
-                    </div>
-                    <Hash className="h-8 w-8 text-primary" />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
             {/* Analytics Charts */}
             <div className="space-y-8">
               {/* Top Keywords and Works - Horizontal Layout */}
