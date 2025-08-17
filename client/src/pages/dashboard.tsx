@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, BookOpen, TrendingUp, Hash, Play, BarChart3, FileText, Menu, Plus, Building2 } from "lucide-react";
+import { Search, BookOpen, TrendingUp, Hash, Play, BarChart3, FileText, Menu, Plus } from "lucide-react";
 import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,8 +17,6 @@ import { SidebarFirestore } from "@/components/sidebar-firestore";
 import { VideoCard } from "@/components/video-card";
 import { VideoForm } from "@/components/video-form";
 import { VideosModal } from "@/components/videos-modal";
-import { BottleProgressChart } from "@/components/bottle-progress-chart";
-import { CSATCountdown } from "@/components/csat-countdown";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAllMemos, useFolders, useAllDocuments, useVideos } from "@/hooks/useFirestore";
 import type { LiteraryWork, FirestoreFolder, FirestoreDocument, FirestoreMemo } from "@shared/schema";
@@ -59,83 +57,220 @@ export default function Dashboard() {
     return Object.values(documentsMap).flat();
   }, [documentsMap]);
 
-  // Calculate documents with memos for progress chart
-  const documentsWithMemos = useMemo(() => {
-    if (!allMemos || !allDocuments) return 0;
-    
-    const documentIds = new Set(allMemos.map(memo => memo._documentId));
-    return documentIds.size;
-  }, [allMemos, allDocuments]);
-
-  // Calculate institutional statistics
-  const institutionStats = useMemo(() => {
-    if (!folders || folders.length === 0) {
-      return { egam: 0, sangsang: 0, batang: 0 };
-    }
-    
-    return {
-      egam: folders.filter(f => f.name.includes('이감')).length,
-      sangsang: folders.filter(f => f.name.includes('상상')).length,
-      batang: folders.filter(f => f.name.includes('바탕')).length,
-    };
-  }, [folders]);
-
-  // Search functionality
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
-    
-    if (!query.trim() || !Array.isArray(allMemos)) {
-      setSearchResults([]);
-      return;
+  // Generate real statistics from folder/memo structure
+  const publisherStats = useMemo(() => {
+    if (!Array.isArray(folders) || !Array.isArray(allDocuments) || !Array.isArray(allMemos)) {
+      return [];
     }
 
-    const filtered = allMemos.filter(memo => {
-      const searchLower = query.toLowerCase();
+    const publisherCounts = folders.reduce((acc, folder) => {
+      // Extract publisher from folder name (이감, 상상, 바탕)
+      const publisher = folder.name;
+      // Count memos in this folder by checking documents in documentsMap
+      const documentsInFolder = documentsMap[folder.id] || [];
+      const memoCount = documentsInFolder.length; // Simplified: use document count as memo indicator
       
-      // Search in title
-      if (memo.title && memo.title.toLowerCase().includes(searchLower)) {
-        return true;
+      if (memoCount > 0) {
+        acc[publisher] = memoCount;
       }
-      
-      // Search in content (clean HTML first)
-      if (memo.content) {
-        const cleanContent = cleanText(memo.content).toLowerCase();
-        if (cleanContent.includes(searchLower)) {
-          return true;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const colors = ["bg-blue-500", "bg-green-500", "bg-purple-500", "bg-orange-500", "bg-pink-500"];
+    return Object.entries(publisherCounts).map(([name, count], index) => ({
+      name,
+      count,
+      color: colors[index % colors.length]
+    }));
+  }, [folders, allDocuments, allMemos]);
+
+  const topKeywords = useMemo(() => {
+    if (!Array.isArray(allMemos)) {
+      return [];
+    }
+
+    const keywordCounts = allMemos.reduce((acc, memo) => {
+      memo.tags?.forEach(tag => {
+        acc[tag] = (acc[tag] || 0) + 1;
+      });
+      return acc;
+    }, {} as Record<string, number>);
+    
+    return Object.entries(keywordCounts)
+      .sort(([,a], [,b]) => b - a)
+      .slice(0, 10)
+      .map(([keyword]) => keyword);
+  }, [allMemos]);
+
+  // Filter memos by selected document if any
+  const filteredMemos = useMemo(() => {
+    if (!Array.isArray(allMemos)) return [];
+    if (!selectedDocument) return allMemos;
+    
+    // For Firestore, we need to filter by document path
+    // This is a simplified approach - you might want to store document metadata with memos
+    return allMemos;
+  }, [allMemos, selectedDocument]);
+
+  // 비문학 중요 키워드 (1회 이상)
+  const importantKeywords = useMemo(() => {
+    if (!Array.isArray(filteredMemos)) return [];
+
+    const keywordCounts = filteredMemos.reduce((acc, memo) => {
+      memo.tags?.forEach(tag => {
+        if (tag.length > 1) {
+          acc[tag] = (acc[tag] || 0) + 1;
         }
-      }
+      });
+      return acc;
+    }, {} as Record<string, number>);
+
+    return Object.entries(keywordCounts)
+      .filter(([, count]) => count >= 1) // 1회 이상으로 완화
+      .sort(([,a], [,b]) => b - a)
+      .slice(0, 10)
+      .map(([keyword, count]) => ({ keyword, count }));
+  }, [filteredMemos]);
+
+  // 문학 중요 작품 (1회 이상) - 문학 유형만 필터링
+  const importantWorks = useMemo(() => {
+    if (!Array.isArray(filteredMemos)) return [];
+
+    // 문학 유형만 필터링 ("현대시", "현대산문", "고전시", "고전산문")
+    const literaryTypes = ["현대시", "현대산문", "고전시", "고전산문"];
+    const literaryMemos = filteredMemos.filter(memo => 
+      memo.type && literaryTypes.includes(memo.type)
+    );
+
+    // 작품별 집계 (제목 기준, 실제 작가 정보 사용)
+    const workMap = new Map<string, { title: string; author: string; count: number }>();
+    
+    literaryMemos.forEach(memo => {
+      const title = memo.title || "제목 없음";
+      const author = memo.author || "작가미상"; // 실제 입력된 작가 정보 사용
       
-      // Search in tags
-      if (memo.tags?.some(tag => tag.toLowerCase().includes(searchLower))) {
-        return true;
+      if (workMap.has(title)) {
+        const existing = workMap.get(title)!;
+        existing.count += 1;
+        // 작가 정보가 있는 것으로 업데이트 (우선순위)
+        if (author !== "작가미상" && existing.author === "작가미상") {
+          existing.author = author;
+        }
+      } else {
+        workMap.set(title, { title, author, count: 1 });
       }
-      
-      // Search in author
-      if (memo.author && memo.author.toLowerCase().includes(searchLower)) {
-        return true;
-      }
-      
-      // Handle hashtag search
-      if (query.startsWith('#')) {
-        const hashtagQuery = query.slice(1).toLowerCase();
-        return memo.tags?.some(tag => tag.toLowerCase().includes(hashtagQuery));
-      }
-      
-      return false;
     });
 
-    setSearchResults(filtered);
-  };
+    return Array.from(workMap.values())
+      .filter(work => work.count >= 1)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+  }, [filteredMemos]);
 
-  const handleDocumentSelect = (document: { id: string; name: string; folderId: string }) => {
-    setSelectedDocument(document);
-    setSidebarOpen(false);
-  };
+  // 작품 유형별 데이터 (토글용)
+  const [selectedWorkType, setSelectedWorkType] = useState<string>("현대시");
+  const workTypes = ["현대시", "현대산문", "고전시", "고전산문"];
 
-  const handleDocumentDeleted = (documentId: string) => {
-    if (selectedDocument?.id === documentId) {
-      setSelectedDocument(null);
+  const worksByType = useMemo(() => {
+    if (!Array.isArray(filteredMemos)) return [];
+    
+    // 간단한 키워드 기반 분류 (실제로는 더 정교한 분류 필요)
+    const typeKeywords = {
+      현대시: ["시", "현대시", "자유시", "서정시"],
+      현대산문: ["소설", "수필", "현대소설", "단편"],
+      고전시: ["고시", "한시", "향가", "고려가요"],
+      고전산문: ["고전소설", "전", "기", "야담"]
+    };
+
+    const worksInType = filteredMemos.filter(memo => {
+      // 먼저 type이 선택된 문학 유형과 일치하는지 확인
+      if (memo.type === selectedWorkType) {
+        return true;
+      }
+      
+      // 그 다음 키워드 기반으로 분류 (보조적)
+      const keywords = typeKeywords[selectedWorkType as keyof typeof typeKeywords] || [];
+      return memo.tags?.some(tag => 
+        keywords.some(keyword => tag.includes(keyword))
+      ) || memo.content.toLowerCase().includes(selectedWorkType);
+    });
+
+    // 유형별 작품 집계 (실제 작가 정보 사용)
+    const workMap = new Map<string, { title: string; author: string; count: number }>();
+    
+    worksInType.forEach(memo => {
+      const title = memo.title || "제목 없음";
+      const author = memo.author || "작가미상"; // 실제 입력된 작가 정보 사용
+      
+      if (workMap.has(title)) {
+        const existing = workMap.get(title)!;
+        existing.count += 1;
+        // 작가 정보가 있는 것으로 업데이트
+        if (author !== "작가미상" && existing.author === "작가미상") {
+          existing.author = author;
+        }
+      } else {
+        workMap.set(title, { title, author, count: 1 });
+      }
+    });
+
+    return Array.from(workMap.values())
+      .filter(work => work.count >= 2)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+  }, [filteredMemos, selectedWorkType]);
+
+
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    if (query.trim() && Array.isArray(allMemos)) {
+      // Search in memos by content, title, tags, and author - with enhanced filtering
+      const queryLower = query.toLowerCase();
+      const isHashtagSearch = query.startsWith('#');
+      const searchTerm = isHashtagSearch ? query.slice(1).toLowerCase() : queryLower;
+      
+      const filteredMemos = allMemos.filter(memo => {
+        // Content search - use cleaned text for better matching
+        const cleanedContent = cleanText(memo.content);
+        const contentMatch = cleanedContent.toLowerCase().includes(queryLower);
+        
+        // Title search - also clean title if it contains HTML
+        const cleanedTitle = cleanText(memo.title);
+        const titleMatch = cleanedTitle.toLowerCase().includes(queryLower);
+        
+        // Author search (새로 추가된 기능)
+        const authorMatch = memo.author && memo.author.toLowerCase().includes(queryLower);
+        
+        // Tags search
+        const tagMatch = memo.tags?.some(tag => tag.toLowerCase().includes(queryLower));
+        
+        // Hashtag search (# prefix)
+        const hashtagMatch = isHashtagSearch && memo.tags?.some(tag => 
+          tag.toLowerCase().includes(searchTerm)
+        );
+        
+        return contentMatch || titleMatch || authorMatch || tagMatch || hashtagMatch;
+      });
+      
+      setSearchResults(filteredMemos as FirestoreMemoWithPath[]);
+    } else {
+      setSearchResults([]);
     }
+  };
+
+  const handleKeywordClick = (keyword: string) => {
+    setSearchQuery(`#${keyword}`);
+    handleSearch(`#${keyword}`);
+  };
+
+  const handleDocumentSelect = (documentId: string, documentName: string, folderId: string) => {
+    setSelectedDocument({ id: documentId, name: documentName, folderId });
+    setSidebarOpen(false); // Close sidebar on mobile after selection
+  };
+  
+  const handleDocumentDeleted = () => {
+    setSelectedDocument(null);
   };
 
   return (
@@ -186,7 +321,6 @@ export default function Dashboard() {
                 </div>
               </div>
             )}
-            
             {/* Search Section */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
@@ -268,67 +402,256 @@ export default function Dashboard() {
               </Card>
             )}
 
-            {/* 새로운 3분할 레이아웃 */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 min-h-[600px]">
-              {/* 왼쪽: 병 모양 진행률 차트 */}
-              <div className="flex justify-center items-center">
-                <BottleProgressChart 
-                  totalDocuments={Array.isArray(allDocuments) ? allDocuments.length : 0}
-                  documentsWithMemos={documentsWithMemos}
+            {/* Dashboard Stats - Always Show Layout */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+              {/* Total Works */}
+              <Card className="border-muted-foreground/20">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">전체 메모</p>
+                      <p className="text-3xl font-bold text-foreground">{Array.isArray(allMemos) ? allMemos.length : 0}</p>
+                    </div>
+                    <FileText className="h-8 w-8 text-primary" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Total Folders */}
+              <Card className="border-muted-foreground/20">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">폴더</p>
+                      <p className="text-3xl font-bold text-foreground">{Array.isArray(folders) ? folders.length : 0}</p>
+                    </div>
+                    <BarChart3 className="h-8 w-8 text-primary" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Documents */}
+              <Card className="border-muted-foreground/20">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">문서</p>
+                      <p className="text-3xl font-bold text-foreground">{Array.isArray(allDocuments) ? allDocuments.length : 0}</p>
+                    </div>
+                    <BookOpen className="h-8 w-8 text-primary" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Keywords */}
+              <Card className="border-muted-foreground/20">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">총 키워드</p>
+                      <p className="text-3xl font-bold text-foreground">{topKeywords.length}</p>
+                    </div>
+                    <Hash className="h-8 w-8 text-primary" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Analytics Charts */}
+            <div className="space-y-8">
+              {/* Top Keywords and Works - Horizontal Layout */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* 1. 비문학 중요 키워드 TOP 10 */}
+                <Card className="border-muted-foreground/20 relative">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Hash className="h-5 w-5" />
+                      비문학 중요 키워드 TOP 10
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {importantKeywords.length > 0 ? importantKeywords.map((item, index) => (
+                        <div key={item.keyword} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                              {index + 1}
+                            </div>
+                            <span className="font-medium text-foreground">{item.keyword}</span>
+                          </div>
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-0.5">
+                            <span>★</span>{item.count}
+                          </Badge>
+                        </div>
+                      )) : (
+                        <p className="text-muted-foreground text-center py-8">
+                          작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
+                          메모에 태그를 추가하면 중요 키워드가 나타납니다.
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* 2. 문학 중요 작품 TOP 10 */}
+                <Card className="border-muted-foreground/20 relative">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <BookOpen className="h-5 w-5" />
+                      문학 중요 작품 TOP 10
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {importantWorks.length > 0 ? importantWorks.map((work, index) => (
+                        <div key={work.title} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                              {index + 1}
+                            </div>
+                            <div>
+                              <p className="font-medium text-foreground">{work.title}</p>
+                              <p className="text-xs text-muted-foreground">{work.author}</p>
+                            </div>
+                          </div>
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-0.5">
+                            <span>★</span>{work.count}
+                          </Badge>
+                        </div>
+                      )) : (
+                        <p className="text-muted-foreground text-center py-8">
+                          작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
+                          작품명을 태그로 추가하면 중요 작품이 나타납니다.
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Other Analytics - Below the main two */}
+              <div className="space-y-8">
+                {/* 3. 문학 유형별 중복 작품 분석 */}
+                <Card className="border-muted-foreground/20 relative">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <BarChart3 className="h-5 w-5" />
+                      문학 유형별 중복 작품 분석
+                    </CardTitle>
+                    {/* 토글 버튼들 */}
+                    <div className="flex flex-wrap gap-2 mt-4">
+                      {workTypes.map((type) => (
+                        <Button
+                          key={type}
+                          variant={selectedWorkType === type ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setSelectedWorkType(type)}
+                          className="rounded-full px-4 py-2 text-sm"
+                        >
+                          {type}
+                        </Button>
+                      ))}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      <h4 className="font-medium text-foreground mb-3">{selectedWorkType} 분야</h4>
+                      {worksByType.length > 0 ? worksByType.map((work, index) => (
+                        <div key={work.title} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                              {index + 1}
+                            </div>
+                            <div>
+                              <p className="font-medium text-foreground">{work.title}</p>
+                              <p className="text-xs text-muted-foreground">{work.author}</p>
+                            </div>
+                          </div>
+                          <Badge variant="outline" className="bg-primary/10 text-primary font-semibold flex items-center gap-0.5">
+                            <span>★</span>{work.count}
+                          </Badge>
+                        </div>
+                      )) : (
+                        <p className="text-muted-foreground text-center py-8">
+                          {selectedWorkType} 분야의 작품이 아직 충분히 등록되지 않아 통계가 표시되지 않습니다.<br />
+                          해당 유형의 작품을 태그로 추가해보세요.
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* 4. 관련 영상 */}
+                <Card className="border-muted-foreground/20">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Play className="h-5 w-5" />
+                        관련 영상
+                      </CardTitle>
+                      <div className="flex gap-2">
+                        <Dialog open={videoFormOpen} onOpenChange={setVideoFormOpen}>
+                          <DialogTrigger asChild>
+                            <Button size="sm" variant="outline">
+                              <Plus size={16} className="mr-1" />
+                              추가하기
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-md">
+                            <DialogHeader>
+                              <DialogTitle>새 영상 추가</DialogTitle>
+                              <DialogDescription>
+                                YouTube 영상 URL과 해시태그를 추가하세요.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <VideoForm 
+                              onSubmit={() => setVideoFormOpen(false)}
+                              onCancel={() => setVideoFormOpen(false)}
+                            />
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    {videosLoading ? (
+                      <div className="text-center text-muted-foreground py-8">
+                        영상을 불러오는 중...
+                      </div>
+                    ) : videos.length === 0 ? (
+                      <div className="text-center text-muted-foreground py-8">
+                        등록된 관련 영상이 없습니다.<br />
+                        새 영상을 추가해보세요.
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                          {videos.slice(0, 4).map((video) => (
+                            <VideoCard key={video.id} video={video} />
+                          ))}
+                        </div>
+                        {videos.length > 4 && (
+                          <div className="text-center">
+                            <Button
+                              variant="outline"
+                              onClick={() => setVideosModalOpen(true)}
+                              className="w-full"
+                            >
+                              <Plus size={16} className="mr-1" />
+                              더보기 ({videos.length - 4}개 더)
+                            </Button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Videos Modal */}
+                <VideosModal 
+                  isOpen={videosModalOpen}
+                  onClose={() => setVideosModalOpen(false)}
                 />
-              </div>
-
-              {/* 중앙: 수능 D-Day 카운터 */}
-              <div className="flex justify-center items-center">
-                <CSATCountdown />
-              </div>
-
-              {/* 오른쪽: 세 개의 카드 세로 배치 */}
-              <div className="space-y-6">
-                {/* 전체 메모 */}
-                <Card className="border-muted-foreground/20">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-muted-foreground">전체 메모</p>
-                        <p className="text-3xl font-bold text-foreground">{Array.isArray(allMemos) ? allMemos.length : 0}</p>
-                      </div>
-                      <BarChart3 className="h-8 w-8 text-primary" />
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* 폴더 수 */}
-                <Card className="border-muted-foreground/20">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-muted-foreground">폴더</p>
-                        <p className="text-3xl font-bold text-foreground">{Array.isArray(folders) ? folders.length : 0}</p>
-                        <div className="text-sm text-muted-foreground mt-1">
-                          이감 {institutionStats.egam} | 상상 {institutionStats.sangsang} | 바탕 {institutionStats.batang}
-                        </div>
-                      </div>
-                      <Building2 className="h-8 w-8 text-primary" />
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* 문서 수 */}
-                <Card className="border-muted-foreground/20">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-muted-foreground">문서</p>
-                        <p className="text-3xl font-bold text-foreground">{Array.isArray(allDocuments) ? allDocuments.length : 0}</p>
-                        <div className="text-sm text-muted-foreground mt-1">
-                          메모 작성된 문서: {documentsWithMemos}개
-                        </div>
-                      </div>
-                      <FileText className="h-8 w-8 text-primary" />
-                    </div>
-                  </CardContent>
-                </Card>
               </div>
             </div>
           </div>
