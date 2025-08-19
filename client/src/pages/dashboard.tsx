@@ -553,15 +553,15 @@ export default function Dashboard() {
                 <Card className="border-muted-foreground/20 h-full flex">
                   <CardContent className="p-0 flex flex-col items-center justify-center w-full h-full">
                     <div className="text-center">
-                      <h3 className="text-lg font-semibold text-foreground mb-2">2026학년도 대학수학능력시험</h3>
-                      <p className="text-sm text-muted-foreground mb-6">2026년 11월 12일</p>
+                      <h3 className="text-lg font-semibold text-foreground mb-2">2025학년도 대학수학능력시험</h3>
+                      <p className="text-sm text-muted-foreground mb-6">2025년 11월 13일</p>
                       
                       {/* Clean D-Day Display */}
                       <div className="text-center">
                         <div className="text-7xl font-bold text-primary mb-6 tracking-tight">
                           D-{(() => {
                             const today = new Date();
-                            const csatDate = new Date(2026, 10, 12); // November 12, 2026 (month is 0-indexed)
+                            const csatDate = new Date(2025, 10, 13); // November 13, 2025 (month is 0-indexed)
                             const diffTime = csatDate.getTime() - today.getTime();
                             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
                             return diffDays > 0 ? diffDays : 0;
@@ -572,7 +572,7 @@ export default function Dashboard() {
                       <p className="text-sm text-muted-foreground">
                         {(() => {
                           const today = new Date();
-                          const csatDate = new Date(2026, 10, 12);
+                          const csatDate = new Date(2025, 10, 13);
                           const diffTime = csatDate.getTime() - today.getTime();
                           const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
                           if (diffDays > 0) {
