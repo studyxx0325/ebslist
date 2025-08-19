@@ -422,17 +422,17 @@ export default function Dashboard() {
                       </p>
                     </div>
                     
-                    {/* Enhanced Progress Bottle */}
-                    <div className="relative w-24 h-48 mx-auto">
+                    {/* Improved Progress Bottle */}
+                    <div className="relative w-24 h-48 mx-auto mb-4">
                       <svg
                         viewBox="0 0 120 240"
                         className="w-full h-full drop-shadow-md"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
-                        {/* Elegant Bottle Shape - Natural bottle silhouette */}
+                        {/* Bottle Shape with Thicker Neck */}
                         <path
-                          d="M42 32 C42 28 44 25 47 25 L73 25 C76 25 78 28 78 32 L78 38 C78 42 76 45 73 45 L70 45 L70 50 C70 54 73 58 77 62 L82 67 C87 72 90 78 90 85 L90 215 C90 222 85 228 78 228 L42 228 C35 228 30 222 30 215 L30 85 C30 78 33 72 38 67 L43 62 C47 58 50 54 50 50 L50 45 L47 45 C44 45 42 42 42 38 L42 32 Z"
+                          d="M38 32 C38 28 40 25 44 25 L76 25 C80 25 82 28 82 32 L82 40 C82 44 80 47 76 47 L72 47 L72 52 C72 56 75 60 79 64 L84 69 C89 74 92 80 92 87 L92 215 C92 222 87 228 80 228 L40 228 C33 228 28 222 28 215 L28 87 C28 80 31 74 36 69 L41 64 C45 60 48 56 48 52 L48 47 L44 47 C40 47 38 44 38 40 L38 32 Z"
                           fill="rgba(248, 250, 252, 0.3)"
                           stroke="#64748b"
                           strokeWidth="3"
@@ -441,9 +441,9 @@ export default function Dashboard() {
                         
                         {/* Bottle Cap/Top */}
                         <rect
-                          x="47"
+                          x="44"
                           y="20"
-                          width="26"
+                          width="32"
                           height="5"
                           rx="2"
                           fill="rgba(248, 250, 252, 0.5)"
@@ -452,56 +452,96 @@ export default function Dashboard() {
                           className="dark:fill-gray-700/50 dark:stroke-gray-400"
                         />
                         
-                        {/* Progress Fill */}
+                        {/* Water Fill Animation */}
                         <defs>
-                          <clipPath id="bottleClipVisible">
-                            <path d="M42 32 C42 28 44 25 47 25 L73 25 C76 25 78 28 78 32 L78 38 C78 42 76 45 73 45 L70 45 L70 50 C70 54 73 58 77 62 L82 67 C87 72 90 78 90 85 L90 215 C90 222 85 228 78 228 L42 228 C35 228 30 222 30 215 L30 85 C30 78 33 72 38 67 L43 62 C47 58 50 54 50 50 L50 45 L47 45 C44 45 42 42 42 38 L42 32 Z" />
+                          <clipPath id="bottleClipImproved">
+                            <path d="M38 32 C38 28 40 25 44 25 L76 25 C80 25 82 28 82 32 L82 40 C82 44 80 47 76 47 L72 47 L72 52 C72 56 75 60 79 64 L84 69 C89 74 92 80 92 87 L92 215 C92 222 87 228 80 228 L40 228 C33 228 28 222 28 215 L28 87 C28 80 31 74 36 69 L41 64 C45 60 48 56 48 52 L48 47 L44 47 C40 47 38 44 38 40 L38 32 Z" />
                           </clipPath>
-                          <linearGradient id="bottleGradientVisible" x1="0%" y1="100%" x2="0%" y2="0%">
-                            <stop offset="0%" stopColor="#8b5cf6" />
-                            <stop offset="50%" stopColor="#a78bfa" />
-                            <stop offset="100%" stopColor="#c4b5fd" />
+                          <linearGradient id="waterGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stopColor="#1e40af" />
+                            <stop offset="30%" stopColor="#3b82f6" />
+                            <stop offset="70%" stopColor="#60a5fa" />
+                            <stop offset="100%" stopColor="#93c5fd" />
                           </linearGradient>
+                          <filter id="waterRipple">
+                            <feTurbulence baseFrequency="0.02" numOctaves="3" seed="1">
+                              <animate attributeName="seed" values="1;5;1" dur="3s" repeatCount="indefinite"/>
+                            </feTurbulence>
+                            <feDisplacementMap in="SourceGraphic" scale="1"/>
+                          </filter>
                         </defs>
                         
+                        {/* Water Fill */}
                         <rect
-                          x="30"
-                          y={240 - ((() => {
+                          x="28"
+                          y={(() => {
                             const totalDocs = allDocuments.length;
                             const docsWithMemos = allDocuments.filter(doc => 
                               allMemos.some(memo => memo._documentId === doc.id)
                             ).length;
                             const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
-                            return Math.max((percentage / 100) * 175, 8); // Adjusted for new bottle shape
-                          })())}
-                          width="60"
+                            const maxFillHeight = 185; // Height of fillable area
+                            const fillHeight = Math.max((percentage / 100) * maxFillHeight, 0);
+                            return 228 - fillHeight; // Start from bottom
+                          })()}
+                          width="64"
                           height={(() => {
                             const totalDocs = allDocuments.length;
                             const docsWithMemos = allDocuments.filter(doc => 
                               allMemos.some(memo => memo._documentId === doc.id)
                             ).length;
                             const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
-                            return Math.max((percentage / 100) * 175, 8);
+                            const maxFillHeight = 185;
+                            return Math.max((percentage / 100) * maxFillHeight, 0);
                           })()}
-                          fill="url(#bottleGradientVisible)"
-                          clipPath="url(#bottleClipVisible)"
-                          opacity="0.9"
+                          fill="url(#waterGradient)"
+                          clipPath="url(#bottleClipImproved)"
+                          opacity="0.8"
+                          filter="url(#waterRipple)"
+                          style={{
+                            transition: 'all 1.5s cubic-bezier(0.4, 0, 0.2, 1)'
+                          }}
                         />
+                        
+                        {/* Water Surface Effect */}
+                        <ellipse
+                          cx="60"
+                          cy={(() => {
+                            const totalDocs = allDocuments.length;
+                            const docsWithMemos = allDocuments.filter(doc => 
+                              allMemos.some(memo => memo._documentId === doc.id)
+                            ).length;
+                            const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
+                            const maxFillHeight = 185;
+                            const fillHeight = Math.max((percentage / 100) * maxFillHeight, 0);
+                            return 228 - fillHeight;
+                          })()}
+                          rx="25"
+                          ry="2"
+                          fill="rgba(147, 197, 253, 0.6)"
+                          clipPath="url(#bottleClipImproved)"
+                          style={{
+                            transition: 'all 1.5s cubic-bezier(0.4, 0, 0.2, 1)'
+                          }}
+                        >
+                          <animate attributeName="ry" values="2;3;2" dur="2s" repeatCount="indefinite"/>
+                          <animate attributeName="opacity" values="0.6;0.8;0.6" dur="2s" repeatCount="indefinite"/>
+                        </ellipse>
                       </svg>
-                      
-                      {/* Percentage Display */}
-                      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
-                        <div className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 shadow-lg">
-                          <span className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                            {(() => {
-                              const totalDocs = allDocuments.length;
-                              const docsWithMemos = allDocuments.filter(doc => 
-                                allMemos.some(memo => memo._documentId === doc.id)
-                              ).length;
-                              return totalDocs > 0 ? Math.round((docsWithMemos / totalDocs) * 100) : 0;
-                            })()}%
-                          </span>
-                        </div>
+                    </div>
+                    
+                    {/* Percentage Display Below Bottle */}
+                    <div className="text-center">
+                      <div className="inline-flex items-center justify-center bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm px-4 py-2 rounded-full border border-gray-200 dark:border-gray-600 shadow-lg">
+                        <span className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                          {(() => {
+                            const totalDocs = allDocuments.length;
+                            const docsWithMemos = allDocuments.filter(doc => 
+                              allMemos.some(memo => memo._documentId === doc.id)
+                            ).length;
+                            return totalDocs > 0 ? Math.round((docsWithMemos / totalDocs) * 100) : 0;
+                          })()}%
+                        </span>
                       </div>
                     </div>
                   </CardContent>
