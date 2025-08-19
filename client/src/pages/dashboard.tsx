@@ -422,62 +422,63 @@ export default function Dashboard() {
                       </p>
                     </div>
                     
-                    {/* Modern Progress Bottle */}
-                    <div className="relative w-20 h-40 mx-auto">
+                    {/* Enhanced Progress Bottle */}
+                    <div className="relative w-24 h-48 mx-auto">
                       <svg
-                        viewBox="0 0 100 200"
-                        className="w-full h-full drop-shadow-sm"
+                        viewBox="0 0 120 240"
+                        className="w-full h-full drop-shadow-md"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
-                        {/* Background Bottle Shape - More refined */}
+                        {/* Background Bottle Shape - More visible */}
                         <path
-                          d="M35 30 L35 18 C35 12 38 8 43 8 L57 8 C62 8 65 12 65 18 L65 30 C65 33 63 36 60 38 L58 40 L58 45 C58 48 60 51 63 53 L67 56 C72 60 75 65 75 72 L75 180 C75 186 70 190 65 190 L35 190 C30 190 25 186 25 180 L25 72 C25 65 28 60 33 56 L37 53 C40 51 42 48 42 45 L42 40 L40 38 C37 36 35 33 35 30 Z"
-                          fill="hsl(var(--muted) / 0.05)"
-                          stroke="hsl(var(--muted-foreground) / 0.1)"
-                          strokeWidth="1"
+                          d="M35 35 L35 20 C35 14 39 8 45 8 L75 8 C81 8 85 14 85 20 L85 35 C85 39 82 43 78 45 L75 47 L75 55 C75 59 78 63 82 66 L87 70 C92 74 96 80 96 88 L96 220 C96 226 90 232 84 232 L36 232 C30 232 24 226 24 220 L24 88 C24 80 28 74 33 70 L38 66 C42 63 45 59 45 55 L45 47 L42 45 C38 43 35 39 35 35 Z"
+                          fill="hsl(var(--muted) / 0.15)"
+                          stroke="hsl(var(--border))"
+                          strokeWidth="2"
                         />
                         
                         {/* Progress Fill */}
                         <defs>
-                          <clipPath id="modernBottleClip">
-                            <path d="M35 30 L35 18 C35 12 38 8 43 8 L57 8 C62 8 65 12 65 18 L65 30 C65 33 63 36 60 38 L58 40 L58 45 C58 48 60 51 63 53 L67 56 C72 60 75 65 75 72 L75 180 C75 186 70 190 65 190 L35 190 C30 190 25 186 25 180 L25 72 C25 65 28 60 33 56 L37 53 C40 51 42 48 42 45 L42 40 L40 38 C37 36 35 33 35 30 Z" />
+                          <clipPath id="bottleClipVisible">
+                            <path d="M35 35 L35 20 C35 14 39 8 45 8 L75 8 C81 8 85 14 85 20 L85 35 C85 39 82 43 78 45 L75 47 L75 55 C75 59 78 63 82 66 L87 70 C92 74 96 80 96 88 L96 220 C96 226 90 232 84 232 L36 232 C30 232 24 226 24 220 L24 88 C24 80 28 74 33 70 L38 66 C42 63 45 59 45 55 L45 47 L42 45 C38 43 35 39 35 35 Z" />
                           </clipPath>
-                          <linearGradient id="modernBottleGradient" x1="0%" y1="100%" x2="0%" y2="0%">
-                            <stop offset="0%" stopColor="hsl(var(--primary))" />
-                            <stop offset="100%" stopColor="hsl(var(--primary) / 0.7)" />
+                          <linearGradient id="bottleGradientVisible" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stopColor="#8b5cf6" />
+                            <stop offset="50%" stopColor="#a78bfa" />
+                            <stop offset="100%" stopColor="#c4b5fd" />
                           </linearGradient>
                         </defs>
                         
                         <rect
-                          x="25"
-                          y={200 - ((() => {
+                          x="24"
+                          y={240 - ((() => {
                             const totalDocs = allDocuments.length;
                             const docsWithMemos = allDocuments.filter(doc => 
                               allMemos.some(memo => memo._documentId === doc.id)
                             ).length;
                             const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
-                            return (percentage / 100) * 150; // Adjusted fill height
+                            return Math.max((percentage / 100) * 180, 10); // Min height for visibility
                           })())}
-                          width="50"
+                          width="72"
                           height={(() => {
                             const totalDocs = allDocuments.length;
                             const docsWithMemos = allDocuments.filter(doc => 
                               allMemos.some(memo => memo._documentId === doc.id)
                             ).length;
                             const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
-                            return (percentage / 100) * 150;
+                            return Math.max((percentage / 100) * 180, 10);
                           })()}
-                          fill="url(#modernBottleGradient)"
-                          clipPath="url(#modernBottleClip)"
-                          rx="2"
+                          fill="url(#bottleGradientVisible)"
+                          clipPath="url(#bottleClipVisible)"
+                          opacity="0.9"
                         />
                       </svg>
                       
                       {/* Percentage Display */}
-                      <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2">
-                        <div className="bg-background/95 backdrop-blur-sm px-3 py-1 rounded-full border border-muted/20 shadow-sm">
-                          <span className="text-lg font-semibold text-foreground">
+                      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+                        <div className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 shadow-lg">
+                          <span className="text-xl font-bold text-gray-900 dark:text-gray-100">
                             {(() => {
                               const totalDocs = allDocuments.length;
                               const docsWithMemos = allDocuments.filter(doc => 
@@ -535,11 +536,11 @@ export default function Dashboard() {
               </div>
 
               {/* Right: Three Stacked Cards */}
-              <div className="lg:col-span-1 space-y-4">
+              <div className="lg:col-span-1 space-y-4 h-full flex flex-col">
                 {/* All Memos Card */}
-                <Card className="border-muted-foreground/20">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
+                <Card className="border-muted-foreground/20 flex-1">
+                  <CardContent className="p-4 h-full flex items-center">
+                    <div className="flex items-center justify-between w-full">
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">전체 메모</p>
                         <p className="text-2xl font-bold text-foreground">{Array.isArray(allMemos) ? allMemos.length : 0}</p>
@@ -550,9 +551,9 @@ export default function Dashboard() {
                 </Card>
 
                 {/* Folders Card */}
-                <Card className="border-muted-foreground/20">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
+                <Card className="border-muted-foreground/20 flex-1">
+                  <CardContent className="p-4 h-full flex items-center">
+                    <div className="flex items-center justify-between w-full">
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">폴더</p>
                         <p className="text-2xl font-bold text-foreground">{Array.isArray(folders) ? folders.length : 0}</p>
@@ -563,9 +564,9 @@ export default function Dashboard() {
                 </Card>
 
                 {/* Documents Card */}
-                <Card className="border-muted-foreground/20">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
+                <Card className="border-muted-foreground/20 flex-1">
+                  <CardContent className="p-4 h-full flex items-center">
+                    <div className="flex items-center justify-between w-full">
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">문서</p>
                         <p className="text-2xl font-bold text-foreground">{allDocuments.length}</p>
