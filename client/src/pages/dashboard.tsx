@@ -550,8 +550,8 @@ export default function Dashboard() {
 
               {/* Center: CSAT D-Day Countdown */}
               <div className="lg:col-span-1">
-                <Card className="border-muted-foreground/20 h-full">
-                  <CardContent className="p-6 flex flex-col items-center justify-center min-h-[320px]">
+                <Card className="border-muted-foreground/20 h-full flex">
+                  <CardContent className="p-0 flex flex-col items-center justify-center w-full h-full">
                     <div className="text-center">
                       <h3 className="text-lg font-semibold text-foreground mb-2">2025학년도 대학수학능력시험</h3>
                       <p className="text-sm text-muted-foreground mb-6">2025년 11월 13일</p>
