@@ -430,20 +430,20 @@ export default function Dashboard() {
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
-                        {/* Compact Water Jug Shape - Short neck, wide body */}
+                        {/* Bottle Shape with Thicker Neck */}
                         <path
-                          d="M45 35 C45 32 47 30 50 30 L70 30 C73 30 75 32 75 35 L75 40 C75 43 73 45 70 45 L68 45 L68 48 C68 50 70 52 72 54 L76 58 C80 62 82 68 82 75 L82 210 C82 218 76 225 68 225 L52 225 C44 225 38 218 38 210 L38 75 C38 68 40 62 44 58 L48 54 C50 52 52 50 52 48 L52 45 L50 45 C47 45 45 43 45 40 L45 35 Z"
+                          d="M38 32 C38 28 40 25 44 25 L76 25 C80 25 82 28 82 32 L82 40 C82 44 80 47 76 47 L72 47 L72 52 C72 56 75 60 79 64 L84 69 C89 74 92 80 92 87 L92 215 C92 222 87 228 80 228 L40 228 C33 228 28 222 28 215 L28 87 C28 80 31 74 36 69 L41 64 C45 60 48 56 48 52 L48 47 L44 47 C40 47 38 44 38 40 L38 32 Z"
                           fill="rgba(248, 250, 252, 0.3)"
                           stroke="#64748b"
                           strokeWidth="3"
                           className="dark:fill-gray-800/30 dark:stroke-gray-400"
                         />
                         
-                        {/* Simple Cap/Top */}
+                        {/* Bottle Cap/Top */}
                         <rect
-                          x="50"
-                          y="25"
-                          width="20"
+                          x="44"
+                          y="20"
+                          width="32"
                           height="5"
                           rx="2"
                           fill="rgba(248, 250, 252, 0.5)"
@@ -455,7 +455,7 @@ export default function Dashboard() {
                         {/* Water Fill Animation */}
                         <defs>
                           <clipPath id="bottleClipImproved">
-                            <path d="M45 35 C45 32 47 30 50 30 L70 30 C73 30 75 32 75 35 L75 40 C75 43 73 45 70 45 L68 45 L68 48 C68 50 70 52 72 54 L76 58 C80 62 82 68 82 75 L82 210 C82 218 76 225 68 225 L52 225 C44 225 38 218 38 210 L38 75 C38 68 40 62 44 58 L48 54 C50 52 52 50 52 48 L52 45 L50 45 C47 45 45 43 45 40 L45 35 Z" />
+                            <path d="M38 32 C38 28 40 25 44 25 L76 25 C80 25 82 28 82 32 L82 40 C82 44 80 47 76 47 L72 47 L72 52 C72 56 75 60 79 64 L84 69 C89 74 92 80 92 87 L92 215 C92 222 87 228 80 228 L40 228 C33 228 28 222 28 215 L28 87 C28 80 31 74 36 69 L41 64 C45 60 48 56 48 52 L48 47 L44 47 C40 47 38 44 38 40 L38 32 Z" />
                           </clipPath>
                           <linearGradient id="waterGradient" x1="0%" y1="100%" x2="0%" y2="0%">
                             <stop offset="0%" stopColor="#1e40af" />
