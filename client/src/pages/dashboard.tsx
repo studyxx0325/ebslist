@@ -430,19 +430,32 @@ export default function Dashboard() {
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
-                        {/* Background Bottle Shape - Clear outline */}
+                        {/* Elegant Bottle Shape - Natural bottle silhouette */}
                         <path
-                          d="M35 35 L35 20 C35 14 39 8 45 8 L75 8 C81 8 85 14 85 20 L85 35 C85 39 82 43 78 45 L75 47 L75 55 C75 59 78 63 82 66 L87 70 C92 74 96 80 96 88 L96 220 C96 226 90 232 84 232 L36 232 C30 232 24 226 24 220 L24 88 C24 80 28 74 33 70 L38 66 C42 63 45 59 45 55 L45 47 L42 45 C38 43 35 39 35 35 Z"
+                          d="M42 32 C42 28 44 25 47 25 L73 25 C76 25 78 28 78 32 L78 38 C78 42 76 45 73 45 L70 45 L70 50 C70 54 73 58 77 62 L82 67 C87 72 90 78 90 85 L90 215 C90 222 85 228 78 228 L42 228 C35 228 30 222 30 215 L30 85 C30 78 33 72 38 67 L43 62 C47 58 50 54 50 50 L50 45 L47 45 C44 45 42 42 42 38 L42 32 Z"
                           fill="rgba(248, 250, 252, 0.3)"
                           stroke="#64748b"
                           strokeWidth="3"
                           className="dark:fill-gray-800/30 dark:stroke-gray-400"
                         />
                         
+                        {/* Bottle Cap/Top */}
+                        <rect
+                          x="47"
+                          y="20"
+                          width="26"
+                          height="5"
+                          rx="2"
+                          fill="rgba(248, 250, 252, 0.5)"
+                          stroke="#64748b"
+                          strokeWidth="2"
+                          className="dark:fill-gray-700/50 dark:stroke-gray-400"
+                        />
+                        
                         {/* Progress Fill */}
                         <defs>
                           <clipPath id="bottleClipVisible">
-                            <path d="M35 35 L35 20 C35 14 39 8 45 8 L75 8 C81 8 85 14 85 20 L85 35 C85 39 82 43 78 45 L75 47 L75 55 C75 59 78 63 82 66 L87 70 C92 74 96 80 96 88 L96 220 C96 226 90 232 84 232 L36 232 C30 232 24 226 24 220 L24 88 C24 80 28 74 33 70 L38 66 C42 63 45 59 45 55 L45 47 L42 45 C38 43 35 39 35 35 Z" />
+                            <path d="M42 32 C42 28 44 25 47 25 L73 25 C76 25 78 28 78 32 L78 38 C78 42 76 45 73 45 L70 45 L70 50 C70 54 73 58 77 62 L82 67 C87 72 90 78 90 85 L90 215 C90 222 85 228 78 228 L42 228 C35 228 30 222 30 215 L30 85 C30 78 33 72 38 67 L43 62 C47 58 50 54 50 50 L50 45 L47 45 C44 45 42 42 42 38 L42 32 Z" />
                           </clipPath>
                           <linearGradient id="bottleGradientVisible" x1="0%" y1="100%" x2="0%" y2="0%">
                             <stop offset="0%" stopColor="#8b5cf6" />
@@ -452,23 +465,23 @@ export default function Dashboard() {
                         </defs>
                         
                         <rect
-                          x="24"
+                          x="30"
                           y={240 - ((() => {
                             const totalDocs = allDocuments.length;
                             const docsWithMemos = allDocuments.filter(doc => 
                               allMemos.some(memo => memo._documentId === doc.id)
                             ).length;
                             const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
-                            return Math.max((percentage / 100) * 180, 10); // Min height for visibility
+                            return Math.max((percentage / 100) * 175, 8); // Adjusted for new bottle shape
                           })())}
-                          width="72"
+                          width="60"
                           height={(() => {
                             const totalDocs = allDocuments.length;
                             const docsWithMemos = allDocuments.filter(doc => 
                               allMemos.some(memo => memo._documentId === doc.id)
                             ).length;
                             const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
-                            return Math.max((percentage / 100) * 180, 10);
+                            return Math.max((percentage / 100) * 175, 8);
                           })()}
                           fill="url(#bottleGradientVisible)"
                           clipPath="url(#bottleClipVisible)"
