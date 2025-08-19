@@ -430,22 +430,22 @@ export default function Dashboard() {
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
-                        {/* Bottle Shape with Thicker Neck */}
+                        {/* Honey Jar Style Bottle - Wide body and thick neck */}
                         <path
-                          d="M38 32 C38 28 40 25 44 25 L76 25 C80 25 82 28 82 32 L82 40 C82 44 80 47 76 47 L72 47 L72 52 C72 56 75 60 79 64 L84 69 C89 74 92 80 92 87 L92 215 C92 222 87 228 80 228 L40 228 C33 228 28 222 28 215 L28 87 C28 80 31 74 36 69 L41 64 C45 60 48 56 48 52 L48 47 L44 47 C40 47 38 44 38 40 L38 32 Z"
+                          d="M30 35 C30 30 32 26 36 26 L84 26 C88 26 90 30 90 35 L90 45 C90 50 88 54 84 54 L78 54 L78 60 C78 65 82 70 87 75 L93 81 C98 87 102 94 102 102 L102 215 C102 223 96 230 88 230 L32 230 C24 230 18 223 18 215 L18 102 C18 94 22 87 27 81 L33 75 C38 70 42 65 42 60 L42 54 L36 54 C32 54 30 50 30 45 L30 35 Z"
                           fill="rgba(248, 250, 252, 0.3)"
                           stroke="#64748b"
                           strokeWidth="3"
                           className="dark:fill-gray-800/30 dark:stroke-gray-400"
                         />
                         
-                        {/* Bottle Cap/Top */}
+                        {/* Bottle Cap/Top - Wider */}
                         <rect
-                          x="44"
+                          x="36"
                           y="20"
-                          width="32"
-                          height="5"
-                          rx="2"
+                          width="48"
+                          height="6"
+                          rx="3"
                           fill="rgba(248, 250, 252, 0.5)"
                           stroke="#64748b"
                           strokeWidth="2"
@@ -455,7 +455,7 @@ export default function Dashboard() {
                         {/* Water Fill Animation */}
                         <defs>
                           <clipPath id="bottleClipImproved">
-                            <path d="M38 32 C38 28 40 25 44 25 L76 25 C80 25 82 28 82 32 L82 40 C82 44 80 47 76 47 L72 47 L72 52 C72 56 75 60 79 64 L84 69 C89 74 92 80 92 87 L92 215 C92 222 87 228 80 228 L40 228 C33 228 28 222 28 215 L28 87 C28 80 31 74 36 69 L41 64 C45 60 48 56 48 52 L48 47 L44 47 C40 47 38 44 38 40 L38 32 Z" />
+                            <path d="M30 35 C30 30 32 26 36 26 L84 26 C88 26 90 30 90 35 L90 45 C90 50 88 54 84 54 L78 54 L78 60 C78 65 82 70 87 75 L93 81 C98 87 102 94 102 102 L102 215 C102 223 96 230 88 230 L32 230 C24 230 18 223 18 215 L18 102 C18 94 22 87 27 81 L33 75 C38 70 42 65 42 60 L42 54 L36 54 C32 54 30 50 30 45 L30 35 Z" />
                           </clipPath>
                           <linearGradient id="waterGradient" x1="0%" y1="100%" x2="0%" y2="0%">
                             <stop offset="0%" stopColor="#1e40af" />
@@ -473,25 +473,25 @@ export default function Dashboard() {
                         
                         {/* Water Fill */}
                         <rect
-                          x="28"
+                          x="18"
                           y={(() => {
                             const totalDocs = allDocuments.length;
                             const docsWithMemos = allDocuments.filter(doc => 
                               allMemos.some(memo => memo._documentId === doc.id)
                             ).length;
                             const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
-                            const maxFillHeight = 185; // Height of fillable area
+                            const maxFillHeight = 190; // Height of fillable area
                             const fillHeight = Math.max((percentage / 100) * maxFillHeight, 0);
-                            return 228 - fillHeight; // Start from bottom
+                            return 230 - fillHeight; // Start from bottom
                           })()}
-                          width="64"
+                          width="84"
                           height={(() => {
                             const totalDocs = allDocuments.length;
                             const docsWithMemos = allDocuments.filter(doc => 
                               allMemos.some(memo => memo._documentId === doc.id)
                             ).length;
                             const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
-                            const maxFillHeight = 185;
+                            const maxFillHeight = 190;
                             return Math.max((percentage / 100) * maxFillHeight, 0);
                           })()}
                           fill="url(#waterGradient)"
@@ -512,11 +512,11 @@ export default function Dashboard() {
                               allMemos.some(memo => memo._documentId === doc.id)
                             ).length;
                             const percentage = totalDocs > 0 ? (docsWithMemos / totalDocs) * 100 : 0;
-                            const maxFillHeight = 185;
+                            const maxFillHeight = 190;
                             const fillHeight = Math.max((percentage / 100) * maxFillHeight, 0);
-                            return 228 - fillHeight;
+                            return 230 - fillHeight;
                           })()}
-                          rx="25"
+                          rx="35"
                           ry="2"
                           fill="rgba(147, 197, 253, 0.6)"
                           clipPath="url(#bottleClipImproved)"
