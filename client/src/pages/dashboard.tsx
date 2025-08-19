@@ -430,12 +430,13 @@ export default function Dashboard() {
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
-                        {/* Background Bottle Shape - More visible */}
+                        {/* Background Bottle Shape - Clear outline */}
                         <path
                           d="M35 35 L35 20 C35 14 39 8 45 8 L75 8 C81 8 85 14 85 20 L85 35 C85 39 82 43 78 45 L75 47 L75 55 C75 59 78 63 82 66 L87 70 C92 74 96 80 96 88 L96 220 C96 226 90 232 84 232 L36 232 C30 232 24 226 24 220 L24 88 C24 80 28 74 33 70 L38 66 C42 63 45 59 45 55 L45 47 L42 45 C38 43 35 39 35 35 Z"
-                          fill="hsl(var(--muted) / 0.15)"
-                          stroke="hsl(var(--border))"
-                          strokeWidth="2"
+                          fill="rgba(248, 250, 252, 0.3)"
+                          stroke="#64748b"
+                          strokeWidth="3"
+                          className="dark:fill-gray-800/30 dark:stroke-gray-400"
                         />
                         
                         {/* Progress Fill */}
